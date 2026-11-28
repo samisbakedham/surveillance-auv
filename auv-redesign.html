@@ -1,71 +1,146 @@
+<meta charset="utf-8">
 <title>Surveillance AUV Rev B</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: single engineering-report column, wide figures/tables scroll in their own frames */
+/* Layout: engineering design review. Sticky contents rail on the left (wide screens) or a chip strip on top (narrow); one reading column; wide figures and tables scroll in their own frames. */
 :root{
-  --bg:#F3F6F7; --panel:#FFFFFF; --fg:#13212B; --muted:#55666F; --line:#C9D4DA;
-  --accent:#0B6A86; --accent-soft:#DCEEF3; --ok:#2C7A4B; --warn:#A9561B; --bad:#B23A3A;
-  --ok-soft:#E1F1E7; --warn-soft:#F7E8DC; --bad-soft:#F6E0E0;
+  --bg:#EEF2F4; --panel:#FFFFFF; --raise:#F6F9FA; --fg:#14222C; --muted:#56676F; --line:#CDD7DC; --line-2:#E2E8EB;
+  --accent:#0A6B87; --accent-soft:#DCEEF3; --ok:#2B7A4B; --warn:#A5541A; --bad:#B23A3A;
+  --ok-soft:#E1F1E7; --warn-soft:#F7E8DC; --bad-soft:#F6E0E0; --bar-2:#9DB0BA;
   --display:"Archivo",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0D151B; --panel:#141F27; --fg:#DCE6EB; --muted:#93A4AE; --line:#2B3B46;
-  --accent:#5DB8D4; --accent-soft:#16323D; --ok:#6CC28F; --warn:#E39A5E; --bad:#E57D7D;
-  --ok-soft:#173327; --warn-soft:#3A2717; --bad-soft:#3A1E1E; color-scheme:dark}}
+  --bg:#0C141A; --panel:#121D25; --raise:#16232C; --fg:#DDE7EC; --muted:#97A8B1; --line:#2A3A45; --line-2:#1F2D37;
+  --accent:#5DB8D4; --accent-soft:#15313C; --ok:#6CC28F; --warn:#E39A5E; --bad:#E57D7D;
+  --ok-soft:#173327; --warn-soft:#3A2717; --bad-soft:#3A1E1E; --bar-2:#4A5E6A; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0D151B; --panel:#141F27; --fg:#DCE6EB; --muted:#93A4AE; --line:#2B3B46;
-  --accent:#5DB8D4; --accent-soft:#16323D; --ok:#6CC28F; --warn:#E39A5E; --bad:#E57D7D;
-  --ok-soft:#173327; --warn-soft:#3A2717; --bad-soft:#3A1E1E; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
-.wrap{max-width:1040px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
-header{display:flex;flex-direction:column;gap:10px;border-bottom:2px solid var(--fg);padding-bottom:22px}
+  --bg:#0C141A; --panel:#121D25; --raise:#16232C; --fg:#DDE7EC; --muted:#97A8B1; --line:#2A3A45; --line-2:#1F2D37;
+  --accent:#5DB8D4; --accent-soft:#15313C; --ok:#6CC28F; --warn:#E39A5E; --bad:#E57D7D;
+  --ok-soft:#173327; --warn-soft:#3A2717; --bad-soft:#3A1E1E; --bar-2:#4A5E6A; color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.shell{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr)}
+.wrap{padding-block:36px 96px;display:flex;flex-direction:column;gap:64px;min-width:0}
+
+/* contents */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.toc a{display:flex;gap:8px;align-items:baseline;white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:5px 10px;border-radius:4px}
+.toc a span{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.toc a:hover{color:var(--fg);background:var(--panel)}
+.toc a.on{color:var(--fg);background:var(--panel);box-shadow:inset 2px 0 0 var(--accent)}
+.toc .t{display:none}
+@media (min-width:1100px){
+  .shell{grid-template-columns:200px minmax(0,1fr);gap:48px}
+  .toc{align-self:start;top:0;margin:0;padding:40px 0 0;border:0;background:none;height:100vh}
+  .toc ol{flex-direction:column;gap:2px}
+  .toc .t{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px 10px}
+}
+
+/* type */
+header{display:flex;flex-direction:column;gap:14px}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
-h2{font-family:var(--display);font-weight:700;font-size:24px;margin:0;text-wrap:balance}
-h3{font-family:var(--display);font-weight:700;font-size:17px;margin:8px 0 0}
-p{margin:0;max-width:72ch}
-section{display:flex;flex-direction:column;gap:14px;min-width:0}
-.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.04;margin:0;text-wrap:balance;letter-spacing:-.015em}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.005em}
+h3{font-family:var(--display);font-weight:700;font-size:18px;margin:12px 0 0}
+p{margin:0;max-width:70ch}
+.intro{font-size:17.5px;color:var(--fg);max-width:64ch}
+section{display:flex;flex-direction:column;gap:18px;min-width:0}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-top:18px;border-top:2px solid var(--fg)}
+.sec-head .row{display:flex;align-items:baseline;gap:12px}
 .sec-head .no{font-family:var(--mono);font-size:13px;color:var(--accent)}
-.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.specs div{background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.specs b{font-family:var(--mono);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
-.specs span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--bg);position:sticky;top:0}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px;white-space:nowrap}
-tr.sub td{font-weight:600;background:var(--accent-soft)}
-tr.total td{font-weight:700;border-top:2px solid var(--fg)}
-.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:3px;white-space:nowrap}
+.lede{font-size:17px;color:var(--muted);max-width:66ch;text-wrap:pretty}
+.lede b{color:var(--fg);font-weight:600}
+.small{font-size:14px;color:var(--muted)}
+
+/* at a glance */
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+@media (max-width:700px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.specs div{background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.specs b{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.specs span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;line-height:1.35}
+.watch{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.watch div{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--warn);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.watch b{color:var(--fg);font-size:15px}
+.watch .crit{border-top-color:var(--bad)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--panel);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:not(.sub):not(.total):hover td{background:var(--raise)}
+th{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--raise);border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13.5px;white-space:nowrap}
+td.id{font-family:var(--mono);font-size:13px;color:var(--accent);white-space:nowrap}
+tr.sub td{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.02em;background:var(--accent-soft);border-bottom:1px solid var(--line)}
+tr.sub.st td{font-family:var(--body);font-weight:600;font-size:13.5px;background:var(--raise);color:var(--muted)}
+tr.total td{font-weight:700;border-top:2px solid var(--fg);background:var(--raise)}
+.was td:first-child{color:var(--muted)}
+.was td:last-child{font-weight:500}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:3px;white-space:nowrap;letter-spacing:.03em}
 .v{background:var(--ok-soft);color:var(--ok)} .e{background:var(--warn-soft);color:var(--warn)} .q{background:var(--accent-soft);color:var(--accent)} .x{background:var(--bad-soft);color:var(--bad)}
-.note{border-left:3px solid var(--warn);padding:10px 14px;background:var(--panel);max-width:none}
+.note{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;padding:14px 16px;background:var(--panel);max-width:none;font-size:15px}
 .note.crit{border-left-color:var(--bad)}
-ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:76ch}
-figure{margin:0;background:var(--panel);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;max-width:72ch}
+li::marker{color:var(--accent)}
+
+/* figures */
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 figure .scroll{overflow-x:auto}
 figure svg{display:block;width:100%;height:auto;min-width:720px;color:var(--fg);font-family:var(--mono)}
-figure svg.narrow{min-width:300px;max-width:440px;margin:0 auto}
-figcaption{font-size:13px;color:var(--muted);max-width:none}
+figure svg.narrow{min-width:280px;max-width:420px;margin:0 auto}
+figcaption{font-size:14px;color:var(--muted);max-width:none;border-top:1px solid var(--line-2);padding-top:10px}
 code,.mono{font-family:var(--mono);font-size:13px}
-a{color:var(--accent)}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
 .two>*{min-width:0}
-pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;overflow-x:auto;margin:0;line-height:1.5}
-.sources{font-size:13px;columns:2 320px;gap:28px}
-.sources li{break-inside:avoid}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;margin:0;line-height:1.55}
+
+/* bar charts */
+.bars{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.bars .r{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:14px}
+.bars .track{display:block;height:14px;background:var(--line-2);border-radius:2px;overflow:hidden}
+.bars .fill{display:block;height:100%;width:var(--w);background:var(--bar-2);border-radius:2px}
+.bars .pay .fill{background:var(--accent)}
+.bars .val{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.bars .key{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+td .db{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+td .db i{display:block;height:8px;width:calc(var(--w) * 0.9px);background:var(--bar-2);border-radius:2px}
+td .db.prop i{background:var(--accent)}
+
+/* BOM filter */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.filters button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.filters button:hover{border-color:var(--accent)}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filters button small{font-family:var(--mono);font-size:11px;opacity:.7;margin-left:4px}
+table[data-f] tr.item{display:none}
+table[data-f="v"] tr.item[data-s="v"],table[data-f="e"] tr.item[data-s="e"],table[data-f="q"] tr.item[data-s="q"]{display:table-row}
+table[data-f] tr.st{display:none}
+
+details.src summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:16px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;list-style-position:inside}
+details.src[open] summary{border-radius:6px 6px 0 0}
+.sources{font-size:14px;columns:2 300px;gap:28px;margin:0;padding:14px 16px 14px 36px;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;max-width:none;display:block}
+.sources li{break-inside:avoid;margin-bottom:6px}
 </style>
 
-<div class="wrap">
+<div class="shell">
+<nav class="toc" aria-label="Contents"><p class="t">Contents</p><ol><li><a href="#s0"><span>00</span>At a glance</a></li><li><a href="#s1"><span>01</span>Rev A → Rev B</a></li><li><a href="#s2"><span>02</span>Hull &amp; layout</a></li><li><a href="#s3"><span>03</span>Propulsion &amp; roll</a></li><li><a href="#s4"><span>04</span>Power &amp; safety</a></li><li><a href="#s5"><span>05</span>Endurance</a></li><li><a href="#s6"><span>06</span>Avionics &amp; software</a></li><li><a href="#s7"><span>07</span>Bill of materials</a></li><li><a href="#s8"><span>08</span>Sources</a></li></ol></nav>
+<main class="wrap">
 
 <header>
   <div class="eyebrow">Design review · Rev B · 27 Nov 2026</div>
   <h1>Autonomous Surveillance AUV, Rev B</h1>
-  <p>Ground-up redesign of the Blueprint “Autonomous Surveillance AUV” to fix packaging, waterproofing, power isolation and procurement problems. It moves to a 150 mm aluminum pressure hull, a flooded tail with pressure-rated servos, NDAA-listed ARK avionics, split power rails with independent safety logic, and a side-scan sonar payload. Prices were checked on 27 Nov 2026. Every line in the parts list is tagged with how much to trust it.</p>
+  <p class="intro">Ground-up redesign of the Blueprint “Autonomous Surveillance AUV” to fix packaging, waterproofing, power isolation and procurement problems. It moves to a 150 mm aluminum pressure hull, a flooded tail with pressure-rated servos, NDAA-listed ARK avionics, split power rails with independent safety logic, and a side-scan sonar payload. Prices were checked on 27 Nov 2026. Every line in the parts list is tagged with how much to trust it.</p>
   <div class="legend">
     <span><span class="pill v">VERIFIED</span> price or spec read from a vendor or retailer page (linked under Sources)</span>
     <span><span class="pill e">ESTIMATE</span> engineering estimate, no live listing found</span>
@@ -73,8 +148,8 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
   </div>
 </header>
 
-<section>
-  <div class="sec-head"><span class="no">00</span><h2>Vehicle at a glance</h2></div>
+<section id="s0">
+  <div class="sec-head"><div class="row"><span class="no">00</span><h2>Vehicle at a glance</h2></div></div>
   <div class="specs">
     <div><b>150 m</b><span>Rated depth (end-cap limited)</span></div>
     <div><b>100 m</b><span>Operating depth</span></div>
@@ -85,13 +160,20 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
     <div><b>≈4.6 h</b><span>Endurance at 3 kn (range 3.5–5.7)</span></div>
     <div><b>≈$29.4k</b><span>BOM, $21.1k without DVL</span></div>
   </div>
+  <div class="watch">
+    <div class="crit"><b>End caps set the depth rating</b>The 15× M10 aluminum caps are rated to 150 m. Everything else is rated deeper.</div>
+    <div><b>8 mm of axial slack</b>Measure the free bore from BR's CAD before cutting the sled.</div>
+    <div><b>Size the servo BEC to stall</b>Blue Trail's stall current isn't published yet. Get it before ordering the BEC.</div>
+    <div><b>The modem sends 2 bytes</b>The M16 status message is one 16-bit word every 10–20 s.</div>
+  </div>
 </section>
 
-<section>
-  <div class="sec-head"><span class="no">01</span><h2>What changed from Rev A, and why</h2></div>
+<section id="s1">
+  <div class="sec-head"><div class="row"><span class="no">01</span><h2>What changed from Rev A, and why</h2></div>
+    <p class="lede">Thirteen Rev A parts are replaced. Most changes are for <b>depth rating</b>, <b>NDAA origin</b>, or <b>separating servo power from compute</b>.</p></div>
   <div class="tbl"><table>
     <thead><tr><th>Rev A part</th><th>Problem</th><th>Rev B replacement</th></tr></thead>
-    <tbody>
+    <tbody class="was">
       <tr><td>BR 4″ aluminum tube 450 mm + acrylic dome</td><td>Too small for the Orin, two packs and cable bend room. The acrylic dome is the weak point for depth.</td><td>BR 6″ series aluminum tube, 500 mm, with aluminum end caps at both ends. Camera moves to its own 400 m housing.</td></tr>
       <tr><td>N52 radial magnetic fin couplings</td><td>Weak torque through the wall, slip under load, eddy-current losses</td><td>Pressure-rated Blue Trail servos in a flooded tailcone, driving the fin stocks directly</td></tr>
       <tr><td>Savox SW-0231MG ×4</td><td>Splash-proof only, not depth-rated</td><td>Blue Trail SER-201X ×4 (200 m standard, 400 m with the aluminum case)</td></tr>
@@ -107,11 +189,12 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
       <tr><td>(none)</td><td>No imaging sonar, leak detection, kill switch or ascent failsafe</td><td>Omniscan 450 SS, SOS leak sensor, Hall kill switch, watchdog with burn-wire drop weight and galvanic backup</td></tr>
     </tbody>
   </table></div>
-  <p class="note"><b>Build steps that are now invalid:</b> 1.2 (printed beacon housing and mounts), 1.4 and 4.3 (4″ hull, dome, O-ring kit), 1.5 and 4.4 (magnetic fin couplings, printed beacon housing), 2.1–2.6 (Matek PDB, Pixhawk, Savox, BNO085, Jetson Nano and M64 wiring), 3.1–3.4 (ArduSub flash and bring-up on the old parts), 4.1 (it mounts the fin servos inside the sled; they now sit in the flooded tail), 4.2 (printed stern shroud), and the “QGroundControl / ArduSub” toolchain assumption. Still valid with Rev B parts: 2.7 (rail checks before loads), the sealing in 4.3, and the 4.5 vacuum test, now through the BR vent plug on the aft cap.</p>
+  <p class="note"><b>Rev A build steps that no longer apply:</b> 1.2 (printed beacon housing and mounts), 1.4 and 4.3 (4″ hull, dome, O-ring kit), 1.5 and 4.4 (magnetic fin couplings, printed beacon housing), 2.1–2.6 (Matek PDB, Pixhawk, Savox, BNO085, Jetson Nano and M64 wiring), 3.1–3.4 (ArduSub flash and bring-up on the old parts), 4.1 (it mounts the fin servos inside the sled; they now sit in the flooded tail), 4.2 (printed stern shroud), and the “QGroundControl / ArduSub” toolchain assumption. Still valid with Rev B parts: 2.7 (rail checks before loads), the sealing in 4.3, and the 4.5 vacuum test, now through the BR vent plug on the aft cap.</p>
 </section>
 
-<section>
-  <div class="sec-head"><span class="no">02</span><h2>Hull, depth rating and packaging</h2></div>
+<section id="s2">
+  <div class="sec-head"><div class="row"><span class="no">02</span><h2>Hull, depth rating and packaging</h2></div>
+    <p class="lede">The aluminum end caps limit the vehicle to <b>150 m rated, 100 m operating</b>. Everything fits inside the bore with about <b>8 mm of axial slack</b>.</p></div>
   <p>The pressure hull is a Blue Robotics 6″ <b>locking-series</b> aluminum tube (BR-106281-500): 500 mm long, 150 ± 0.5 mm ID, 163.9 mm OD, type III anodized 6061-T6. The locking series is the current line. BR no longer lists a 6″ aluminum tube in the non-locking series. Use locking 6″ O-ring flanges (BR-102201, 36 mm long) at both ends with aluminum end caps. Confirm with BR which 6″ aluminum caps fit the locking flange before ordering. BR says its non-locking 6″ caps fit only the non-locking enclosure.</p>
   <div class="tbl"><table>
     <thead><tr><th>Component</th><th>Rated depth</th><th>Basis</th></tr></thead>
@@ -220,21 +303,21 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
         <circle style="fill:var(--ok-soft);stroke:var(--ok)" cx="210" cy="272.8" r="74.2"/>
         <text x="210" y="278" font-size="12" text-anchor="middle" fill="currentColor">Battery Ø74.2</text>
         <rect x="80" y="190" width="260" height="6" fill="currentColor"/>
-        <text x="90" y="186" font-size="11" fill="currentColor">sled 3 mm 6061</text>
+        <text x="290" y="212" font-size="11" fill="currentColor">3 mm sled</text>
         <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="138" y="104" width="144" height="74"/>
         <text x="210" y="138" font-size="12" text-anchor="middle" fill="currentColor">ARK PAB + Orin</text>
         <text style="fill:var(--muted)" x="210" y="154" font-size="11" text-anchor="middle">116 × 72 × 37</text>
         <path style="fill:var(--line)" d="M150,104 L150,62.5 A150,150 0 0 1 270,62.5 L270,104 Z" stroke="currentColor"/>
-        <text x="210" y="96" font-size="11" text-anchor="middle" fill="currentColor">Al saddle + gap pad</text>
+        <text x="210" y="90" font-size="11" text-anchor="middle" fill="currentColor">heat saddle</text>
         <line style="stroke:var(--bad)" x1="282" y1="104" x2="300" y2="80" stroke-width="1.5"/>
-        <text style="fill:var(--bad)" x="304" y="104" font-size="11">15 mm</text>
+        <text style="fill:var(--bad)" x="288" y="124" font-size="11">15 mm</text>
         <line style="stroke:var(--bad)" x1="210" y1="347" x2="210" y2="350" stroke-width="2"/>
         <text style="fill:var(--bad)" x="210" y="392" text-anchor="middle" font-size="11">1.5 mm to wall</text>
         <text x="210" y="24" font-size="11" text-anchor="middle" fill="currentColor">ID 150 · OD ≈164 (2 px/mm)</text>
       </svg>
       <figcaption>Cross-section at the compute stack. Tightest point: the pack bottom sits 1.5 mm off the wall. Use a cradle with 1 mm neoprene pads, not bare contact. The stack's upper corners are 60 mm from center, leaving 15 mm to the wall.</figcaption>
     </figure>
-    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+    <div class="stack">
       <h3 style="margin:0">Clearance checks</h3>
       <div class="tbl"><table>
         <thead><tr><th>Check</th><th class="n">Result</th></tr></thead>
@@ -248,7 +331,7 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
           <tr><td>Thermal: Orin 15 W through 80×60 mm, 1.5 mm, 3 W/m·K gap pad</td><td class="n">ΔT ≈ 1.6 K pad, ≈5 K total ✓</td></tr>
         </tbody>
       </table></div>
-      <p style="font-size:13.5px">The axial budget has only 8 mm of slack. The ≈450 mm free bore assumes about 25 mm of each 36 mm flange sits inside the tube; BR does not publish that figure. Pull it from BR's CAD before cutting the sled. Cerulean's manual says the two Omniscan electronics modules must live in a dry enclosure, so they go inside the hull. Their board size is unpublished; read it off BR's 2D drawing. The hull sinks heat well in water and poorly in air, so cap the Orin at its 7 W mode on the bench.</p>
+      <p class="small">The axial budget has only 8 mm of slack. The ≈450 mm free bore assumes about 25 mm of each 36 mm flange sits inside the tube; BR does not publish that figure. Pull it from BR's CAD before cutting the sled. Cerulean's manual says the two Omniscan electronics modules must live in a dry enclosure, so they go inside the hull. Their board size is unpublished; read it off BR's 2D drawing. The hull sinks heat well in water and poorly in air, so cap the Orin at its 7 W mode on the bench.</p>
     </div>
   </div>
 
@@ -257,37 +340,38 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
     <div class="tbl"><table>
       <thead><tr><th>#</th><th>Forward cap</th><th>Fitting</th></tr></thead>
       <tbody>
-        <tr><td>F1</td><td>exploreHD camera</td><td>WetLink M10</td></tr>
-        <tr><td>F2</td><td>Omniscan 450 SS (port)</td><td>WetLink M10</td></tr>
-        <tr><td>F3</td><td>Omniscan 450 SS (stbd / second lead)</td><td>WetLink M10 (spare if single cable)</td></tr>
-        <tr><td>F4</td><td>DVL A50</td><td>WetLink M10</td></tr>
-        <tr><td>F5</td><td>Modem M16 (vehicle)</td><td>WetLink M10</td></tr>
-        <tr><td>F6</td><td>Hall kill puck (potted)</td><td>WetLink M10</td></tr>
-        <tr><td>F7</td><td>Burn-wire release</td><td>WetLink M10</td></tr>
-        <tr><td>F8</td><td>Wi-Fi coax from mast (run along hull)</td><td>WetLink M10, LMR-195</td></tr>
-        <tr><td>F9</td><td>Service Ethernet + bench power pigtail</td><td>WetLink M10 to inline SubConn Micro 8-pin + dummy plug</td></tr>
-        <tr><td>F10–F15</td><td>Spare</td><td>BR blanking plugs</td></tr>
+        <tr><td class="id">F1</td><td>exploreHD camera</td><td>WetLink M10</td></tr>
+        <tr><td class="id">F2</td><td>Omniscan 450 SS (port)</td><td>WetLink M10</td></tr>
+        <tr><td class="id">F3</td><td>Omniscan 450 SS (stbd / second lead)</td><td>WetLink M10 (spare if single cable)</td></tr>
+        <tr><td class="id">F4</td><td>DVL A50</td><td>WetLink M10</td></tr>
+        <tr><td class="id">F5</td><td>Modem M16 (vehicle)</td><td>WetLink M10</td></tr>
+        <tr><td class="id">F6</td><td>Hall kill puck (potted)</td><td>WetLink M10</td></tr>
+        <tr><td class="id">F7</td><td>Burn-wire release</td><td>WetLink M10</td></tr>
+        <tr><td class="id">F8</td><td>Wi-Fi coax from mast (run along hull)</td><td>WetLink M10, LMR-195</td></tr>
+        <tr><td class="id">F9</td><td>Service Ethernet + bench power pigtail</td><td>WetLink M10 to inline SubConn Micro 8-pin + dummy plug</td></tr>
+        <tr><td class="id">F10–F15</td><td>Spare</td><td>BR blanking plugs</td></tr>
       </tbody>
     </table></div>
     <div class="tbl"><table>
       <thead><tr><th>#</th><th>Aft cap</th><th>Fitting</th></tr></thead>
       <tbody>
-        <tr><td>A1</td><td>T200 thruster, 3-phase</td><td>WetLink M10</td></tr>
-        <tr><td>A2–A5</td><td>Fin servos ×4 (Blue Trail cable to Cobalt bulkhead on servo)</td><td>WetLink M10 ×4</td></tr>
-        <tr><td>A6</td><td>Bar30 depth #1 (autopilot)</td><td>Bar30 threads into M10</td></tr>
-        <tr><td>A7</td><td>Bar30 depth #2 (safety watchdog)</td><td>Bar30 threads into M10</td></tr>
-        <tr><td>A8</td><td>GNSS antenna coax</td><td>WetLink M10, LMR-195</td></tr>
-        <tr><td>A9</td><td>Iridium antenna coax</td><td>WetLink M10, LMR-195</td></tr>
-        <tr><td>A10</td><td>Vent / vacuum test port</td><td>BR vent plug</td></tr>
-        <tr><td>A11–A15</td><td>Spare</td><td>BR blanking plugs</td></tr>
+        <tr><td class="id">A1</td><td>T200 thruster, 3-phase</td><td>WetLink M10</td></tr>
+        <tr><td class="id">A2–A5</td><td>Fin servos ×4 (Blue Trail cable to Cobalt bulkhead on servo)</td><td>WetLink M10 ×4</td></tr>
+        <tr><td class="id">A6</td><td>Bar30 depth #1 (autopilot)</td><td>Bar30 threads into M10</td></tr>
+        <tr><td class="id">A7</td><td>Bar30 depth #2 (safety watchdog)</td><td>Bar30 threads into M10</td></tr>
+        <tr><td class="id">A8</td><td>GNSS antenna coax</td><td>WetLink M10, LMR-195</td></tr>
+        <tr><td class="id">A9</td><td>Iridium antenna coax</td><td>WetLink M10, LMR-195</td></tr>
+        <tr><td class="id">A10</td><td>Vent / vacuum test port</td><td>BR vent plug</td></tr>
+        <tr><td class="id">A11–A15</td><td>Spare</td><td>BR blanking plugs</td></tr>
       </tbody>
     </table></div>
   </div>
   <p>19 of 30 holes are used. Topside gear is not on the vehicle: the second M16 hangs from a pole on the support boat, wired to the topside laptop.</p>
 </section>
 
-<section>
-  <div class="sec-head"><span class="no">03</span><h2>Propulsion, steering and roll torque</h2></div>
+<section id="s3">
+  <div class="sec-head"><div class="row"><span class="no">03</span><h2>Propulsion, steering and roll torque</h2></div>
+    <p class="lede">Everything aft of the hull floods, so there are no shaft seals or magnetic couplings. A <b>stator ring</b> cancels the propeller's roll torque, which would otherwise hold the hull at about 9°.</p></div>
   <ul>
     <li><b>No shaft seals and no magnetic couplings.</b> The T200 is a flooded brushless motor, and the Blue Trail servos are sealed, pressure-rated units. Everything aft of the aft cap is flooded. The tailcone is a free-flooding fairing on a machined 6061 servo frame bolted to the aft flange.</li>
     <li><b>X-tail, four independent fins.</b> Each servo drives its own titanium fin stock (Blue Trail Ti hub, $29). PX4 control allocation mixes pitch, yaw and roll across the four fins, so a jammed fin is survivable.</li>
@@ -297,8 +381,9 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
   </ul>
 </section>
 
-<section>
-  <div class="sec-head"><span class="no">04</span><h2>Power and safety architecture</h2></div>
+<section id="s4">
+  <div class="sec-head"><div class="row"><span class="no">04</span><h2>Power and safety architecture</h2></div>
+    <p class="lede">Servos, compute and sensors each get <b>their own regulator</b>. An <b>always-on safety rail</b> can still release the drop weight after a kill or a main-switch failure.</p></div>
   <figure>
     <div class="scroll">
     <svg viewBox="0 0 980 470" role="img" aria-label="Power tree: two fused packs feed a Hall-enabled main switch. Switched battery feeds the ESC, a 20 A servo BEC, a 5 V logic module, a 12 V sensor buck and the DVL directly. An always-on safety rail upstream of the switch powers the watchdog, which can fire the burn-wire and kill the main switch.">
@@ -315,8 +400,8 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
       <line style="stroke:var(--warn)" x1="307" y1="56" x2="307" y2="90" marker-end="url(#pa)"/><text style="fill:var(--warn)" x="313" y="76" font-size="10">enable</text>
       <line x1="382" y1="120" x2="420" y2="120" stroke="currentColor"/>
       <text x="386" y="112" font-size="10">INA228</text>
-      <line x1="420" y1="40" x2="420" y2="340" stroke="currentColor" stroke-width="3"/>
-      <text style="fill:var(--muted)" x="428" y="358" font-size="10.5">VBAT switched 12.0–16.8 V</text>
+      <line x1="420" y1="40" x2="420" y2="330" stroke="currentColor" stroke-width="3"/>
+      <text style="fill:var(--muted)" x="428" y="347" font-size="10.5">VBAT switched 12.0–16.8 V</text>
       <!-- branches -->
       <line x1="420" y1="50" x2="460" y2="50" stroke="currentColor" marker-end="url(#pa)"/>
       <rect style="fill:var(--panel)" x="462" y="30" width="180" height="40" stroke="currentColor"/><text x="552" y="55" text-anchor="middle">ARK 4IN1 ESC (1 ch)</text>
@@ -336,7 +421,7 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
       <line x1="420" y1="255" x2="460" y2="255" stroke="currentColor" marker-end="url(#pa)"/>
       <rect style="fill:var(--panel)" x="462" y="235" width="180" height="40" stroke="currentColor"/><text x="552" y="252" text-anchor="middle">12 V buck, 3 A</text><text style="fill:var(--muted)" x="552" y="267" text-anchor="middle" font-size="10">sensor rail</text>
       <line x1="642" y1="255" x2="700" y2="255" stroke="currentColor" marker-end="url(#pa)"/>
-      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="702" y="235" width="250" height="40"/><text x="827" y="260" text-anchor="middle">Omniscan ×2 · GbE switch · M16 (RS422)</text>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="702" y="235" width="250" height="40"/><text x="827" y="252" text-anchor="middle">Omniscan ×2 · GbE switch</text><text style="fill:var(--muted)" x="827" y="267" text-anchor="middle" font-size="10">M16 modem (RS422)</text>
 
       <line x1="420" y1="320" x2="700" y2="320" stroke="currentColor" marker-end="url(#pa)"/><text x="470" y="313" font-size="10">VBAT direct, 3 A fuse</text>
       <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="702" y="300" width="250" height="40"/><text x="827" y="325" text-anchor="middle">DVL A50 (10–30 V, 35 W surge)</text>
@@ -350,7 +435,7 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
       <line style="stroke:var(--bad)" x1="642" y1="412" x2="700" y2="412" marker-end="url(#pa)"/><text style="fill:var(--bad)" x="648" y="405" font-size="10">fire 2 A</text>
       <rect style="fill:var(--bad-soft);stroke:var(--bad)" x="702" y="390" width="250" height="44"/><text x="827" y="417" text-anchor="middle">Burn-wire → drop weight</text>
       <polyline style="stroke:var(--bad)" points="552,390 552,372 360,372 360,150" fill="none" stroke-dasharray="5 3" marker-end="url(#pa)"/>
-      <text style="fill:var(--bad)" x="366" y="366" font-size="10">kill propulsion</text>
+      <text style="fill:var(--bad)" x="366" y="385" font-size="10">kill propulsion</text>
       </g>
     </svg>
     </div>
@@ -365,27 +450,28 @@ pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px 
   </ul>
 </section>
 
-<section>
-  <div class="sec-head"><span class="no">05</span><h2>Power budget and endurance at 3 kn</h2></div>
+<section id="s5">
+  <div class="sec-head"><div class="row"><span class="no">05</span><h2>Power budget and endurance at 3 kn</h2></div>
+    <p class="lede">About <b>99 W at 3 kn</b> gives roughly <b>4.6 h (13.7 nmi)</b> on two packs. Plan missions to 70% of that.</p></div>
   <div class="two">
     <div class="tbl"><table>
       <thead><tr><th>Load</th><th class="n">Avg W</th><th>Basis</th></tr></thead>
       <tbody>
-        <tr><td>T200 propulsion at 1.54 m/s</td><td class="n">65</td><td><span class="pill e">MODEL</span> range 50–90</td></tr>
-        <tr><td>Jetson Orin Nano (15 W mode, average)</td><td class="n">10.0</td><td><span class="pill e">ASSUMED</span></td></tr>
-        <tr><td>ARK carrier + ARKV6X</td><td class="n">2.5</td><td><span class="pill e">ASSUMED</span></td></tr>
-        <tr><td>Omniscan 450 SS</td><td class="n">7.0</td><td><span class="pill v">5 idle / 10 max</span></td></tr>
-        <tr><td>DVL A50</td><td class="n">4.0</td><td><span class="pill v">4 W avg</span></td></tr>
-        <tr><td>4× fin servos (holding + corrections)</td><td class="n">2.4</td><td><span class="pill e">ASSUMED</span></td></tr>
-        <tr><td>exploreHD camera</td><td class="n">1.5</td><td><span class="pill e">ASSUMED</span></td></tr>
-        <tr><td>Ethernet switch</td><td class="n">1.5</td><td><span class="pill e">ASSUMED</span></td></tr>
-        <tr><td>M16 modem (mostly receive)</td><td class="n">1.0</td><td><span class="pill e">ASSUMED</span></td></tr>
-        <tr><td>VN-100, GNSS / Iridium idle, sensors, watchdog</td><td class="n">0.7</td><td><span class="pill e">ASSUMED</span></td></tr>
-        <tr><td>Regulator losses (10% of hotel)</td><td class="n">3.1</td><td></td></tr>
+        <tr><td>T200 propulsion at 1.54 m/s</td><td class="n"><span class="db prop"><i style="--w:100"></i>65</span></td><td><span class="pill e">MODEL</span> range 50–90</td></tr>
+        <tr><td>Jetson Orin Nano (15 W mode, average)</td><td class="n"><span class="db"><i style="--w:15"></i>10.0</span></td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>ARK carrier + ARKV6X</td><td class="n"><span class="db"><i style="--w:4"></i>2.5</span></td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>Omniscan 450 SS</td><td class="n"><span class="db"><i style="--w:11"></i>7.0</span></td><td><span class="pill v">5 idle / 10 max</span></td></tr>
+        <tr><td>DVL A50</td><td class="n"><span class="db"><i style="--w:6"></i>4.0</span></td><td><span class="pill v">4 W avg</span></td></tr>
+        <tr><td>4× fin servos (holding + corrections)</td><td class="n"><span class="db"><i style="--w:4"></i>2.4</span></td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>exploreHD camera</td><td class="n"><span class="db"><i style="--w:2"></i>1.5</span></td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>Ethernet switch</td><td class="n"><span class="db"><i style="--w:2"></i>1.5</span></td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>M16 modem (mostly receive)</td><td class="n"><span class="db"><i style="--w:2"></i>1.0</span></td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>VN-100, GNSS / Iridium idle, sensors, watchdog</td><td class="n"><span class="db"><i style="--w:1"></i>0.7</span></td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>Regulator losses (10% of hotel)</td><td class="n"><span class="db"><i style="--w:5"></i>3.1</span></td><td></td></tr>
         <tr class="total"><td>Total</td><td class="n">≈99</td><td>hotel ≈34 W</td></tr>
       </tbody>
     </table></div>
-    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+    <div class="stack">
       <pre>Drag     D = ½·ρ·CdA·v²
            ρ = 1025 kg/m³, v = 1.543 m/s (3 kn)
          CdA = 0.0088 m²  (body 0.0043, DVL 0.0016,
@@ -404,14 +490,15 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
           <tr><td>Pessimistic (90 + 40)</td><td class="n">130</td><td class="n">3.5 h · 10.5 nmi</td><td class="n">1.7 h · 5.2 nmi</td></tr>
         </tbody>
       </table></div>
-      <p style="font-size:13.5px">Plan missions to 70% of nominal (≈3.2 h) to leave surface time for Iridium and recovery. The biggest unknown is propulsive efficiency at advance speed. Log watts against DVL speed on the first wet runs and replace the model.</p>
+      <p class="small">Plan missions to 70% of nominal (≈3.2 h) to leave surface time for Iridium and recovery. The biggest unknown is propulsive efficiency at advance speed. Log watts against DVL speed on the first wet runs and replace the model.</p>
     </div>
   </div>
   <p><b>Trim estimate.</b> Mass ≈13.9 kg: hull assembly 9.5 kg (tube 4.36, flanges 1.0, caps 0.68, packs 2.30, internals 1.2) plus 4.4 kg outside. Displacement ≈13.4 kg: hull 11.5 kg plus ≈1.9 L of external parts. That is about 0.5 kg heavy before foam. Put ≈1.1–1.5 L of 100 m-rated syntactic foam in the nose and tail fairings, then finish trim with brass slugs in a tank test. <span class="pill e">ESTIMATE</span></p>
 </section>
 
-<section>
-  <div class="sec-head"><span class="no">06</span><h2>Avionics, data links and software</h2></div>
+<section id="s6">
+  <div class="sec-head"><div class="row"><span class="no">06</span><h2>Avionics, data links and software</h2></div>
+    <p class="lede">Flight-critical sensors connect <b>straight to PX4</b>, so the vehicle keeps attitude and depth control if the Jetson crashes.</p></div>
   <figure>
     <div class="scroll">
     <svg viewBox="0 0 980 500" role="img" aria-label="Data block diagram: Jetson Orin Nano connects over Gigabit Ethernet to the DVL, side-scan sonar and service port, over USB to the camera, over UART to the modem and Iridium, and by Wi-Fi to the mast antenna. On the PAB carrier the Jetson links to the ARKV6X, which drives the ESC and servos and reads the AHRS, depth sensor, GNSS and power monitor. The watchdog takes a heartbeat from the ARKV6X and reads the leak sensor.">
@@ -446,7 +533,7 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
       <rect style="fill:var(--panel)" x="790" y="250" width="170" height="40" stroke="currentColor"/><text x="875" y="275" text-anchor="middle">4IN1 ESC → T200</text>
       <line x1="740" y1="280" x2="788" y2="272" stroke="currentColor" marker-end="url(#da)"/><text x="748" y="268" font-size="10">DShot</text>
       <rect style="fill:var(--panel)" x="790" y="305" width="170" height="40" stroke="currentColor"/><text x="875" y="330" text-anchor="middle">4× fin servos</text>
-      <line x1="740" y1="318" x2="788" y2="324" stroke="currentColor" marker-end="url(#da)"/><text x="748" y="338" font-size="10">PWM ×4</text>
+      <line x1="740" y1="318" x2="788" y2="324" stroke="currentColor" marker-end="url(#da)"/><text x="744" y="312" font-size="10">PWM ×4</text>
       <!-- bottom -->
       <rect style="fill:var(--panel)" x="245" y="390" width="110" height="40" stroke="currentColor"/><text x="300" y="415" text-anchor="middle">VN-100 AHRS</text>
       <line x1="300" y1="332" x2="300" y2="388" stroke="currentColor" marker-end="url(#da)" marker-start="url(#da)"/><text x="306" y="365" font-size="10">UART</text>
@@ -477,10 +564,29 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
   </ul>
 </section>
 
-<section>
-  <div class="sec-head"><span class="no">07</span><h2>Bill of materials</h2></div>
+<section id="s7">
+  <div class="sec-head"><div class="row"><span class="no">07</span><h2>Bill of materials</h2></div>
+    <p class="lede">About <b>$29.4k</b>. Payload and comms are <b>two-thirds</b> of it, and the DVL alone is $8.3k.</p></div>
   <p>Prices in USD as listed on 27 Nov 2026, excluding tax and shipping. The origin column says “NDAA” only where the vendor's own page states it, which is only the ARK parts. Everything else needs a country-of-origin or NDAA attestation from the supplier before a defense buy.</p>
-  <div class="tbl"><table>
+  <div class="bars" role="img" aria-label="Cost drivers: DVL 8,300; Omniscan 5,440; M16 pair 5,000; avionics 3,783; hull 2,284; propulsion 2,099; power 1,458; other payload 1,035 US dollars.">
+    <div class="r pay"><span>DVL A50</span><span class="track"><span class="fill" style="--w:100.0%"></span></span><span class="val">$8,300</span></div>
+    <div class="r pay"><span>Omniscan 450 SS</span><span class="track"><span class="fill" style="--w:65.5%"></span></span><span class="val">$5,440</span></div>
+    <div class="r pay"><span>M16 modems ×2</span><span class="track"><span class="fill" style="--w:60.2%"></span></span><span class="val">$5,000</span></div>
+    <div class="r"><span>Avionics &amp; nav</span><span class="track"><span class="fill" style="--w:45.6%"></span></span><span class="val">$3,783</span></div>
+    <div class="r"><span>Hull &amp; structure</span><span class="track"><span class="fill" style="--w:27.5%"></span></span><span class="val">$2,284</span></div>
+    <div class="r"><span>Propulsion &amp; fins</span><span class="track"><span class="fill" style="--w:25.3%"></span></span><span class="val">$2,099</span></div>
+    <div class="r"><span>Power &amp; safety</span><span class="track"><span class="fill" style="--w:17.6%"></span></span><span class="val">$1,458</span></div>
+    <div class="r pay"><span>Other payload</span><span class="track"><span class="fill" style="--w:12.5%"></span></span><span class="val">$1,035</span></div>
+    <div class="key"><span><i class="sw" style="background:var(--accent)"></i>Payload and comms</span><span><i class="sw" style="background:var(--bar-2)"></i>Vehicle platform</span><span>Total ≈ $29,400 before 10–15% contingency</span></div>
+  </div>
+  <div class="filters" role="group" aria-label="Filter parts by price status">
+    <span class="lbl">Show</span>
+    <button type="button" id="f-all" data-f="" aria-pressed="true">All<small></small></button>
+    <button type="button" id="f-v" data-f="v" aria-pressed="false">Verified<small></small></button>
+    <button type="button" id="f-e" data-f="e" aria-pressed="false">Estimate<small></small></button>
+    <button type="button" id="f-q" data-f="q" aria-pressed="false">Needs quote<small></small></button>
+  </div>
+  <div class="tbl"><table id="bom">
     <thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Ext</th><th>Status</th><th>Origin / NDAA</th><th>Availability / flags</th></tr></thead>
     <tbody>
       <tr class="sub"><td colspan="7">Hull and structure</td></tr>
@@ -494,14 +600,14 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
       <tr><td>Flooded nose, tailcone, stator, 4 fins (ASA / PETG-CF), Ti fin hubs ×4 ($29)</td><td class="n">1</td><td class="n">≈216</td><td class="n">216</td><td><span class="pill e">ESTIMATE</span></td><td>In-house</td><td>No electronics in any print</td></tr>
       <tr><td>Syntactic foam, 100 m+ rated, ≈1.5 L</td><td class="n">1</td><td class="n">≈250</td><td class="n">250</td><td><span class="pill q">QUOTE</span></td><td>US makers exist</td><td></td></tr>
       <tr><td>316 fasteners, Tef-Gel, nylon isolators, zinc anode</td><td class="n">1</td><td class="n">≈80</td><td class="n">80</td><td><span class="pill e">ESTIMATE</span></td><td></td><td></td></tr>
-      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">2,284</td><td colspan="3"></td></tr>
+      <tr class="sub st"><td colspan="3">Subtotal</td><td class="n">2,284</td><td colspan="3"></td></tr>
 
       <tr class="sub"><td colspan="7">Propulsion and steering</td></tr>
       <tr><td>Blue Robotics T200 thruster</td><td class="n">1</td><td class="n">200</td><td class="n">200</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td></td></tr>
       <tr><td>ARK 4IN1 ESC CONS (AM32 / ARK32, bidirectional)</td><td class="n">1</td><td class="n">238.50</td><td class="n">239</td><td><span class="pill v">VERIFIED</span></td><td><b>US-made, NDAA, Blue UAS</b></td><td>Uses 1 of 4 channels. 3–8S.</td></tr>
       <tr><td>Blue Trail SER-201X Economy underwater servo</td><td class="n">4</td><td class="n">375</td><td class="n">1,500</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td>200 m standard. Get voltage and stall-current specs before setting the BEC.</td></tr>
       <tr><td>Servo mating cables (bulkhead connector to WetLink), 1 m</td><td class="n">4</td><td class="n">≈40</td><td class="n">160</td><td><span class="pill e">ESTIMATE</span></td><td></td><td>Cobalt connector is confirmed only for the 2023 models; check current SER-201X</td></tr>
-      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">2,099</td><td colspan="3"></td></tr>
+      <tr class="sub st"><td colspan="3">Subtotal</td><td class="n">2,099</td><td colspan="3"></td></tr>
 
       <tr class="sub"><td colspan="7">Avionics and navigation</td></tr>
       <tr><td>ARK Jetson PAB NDAA bundle: Orin Nano 8GB, NDAA SSD, Wi-Fi 6E, with ARKV6X</td><td class="n">1</td><td class="n">≈1,900</td><td class="n">1,900</td><td><span class="pill q">CONFIGURE</span></td><td><b>NDAA bundle; ARKV6X US-built, NDAA</b></td><td>Configurator range $921.50–3,587.15. Carrier alone $800, ARKV6X alone $400.</td></tr>
@@ -510,7 +616,7 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
       <tr><td>Blue Robotics Bar30 depth sensor</td><td class="n">2</td><td class="n">≈85</td><td class="n">170</td><td><span class="pill e">ESTIMATE</span></td><td>Attestation</td><td>#1 autopilot, #2 watchdog</td></tr>
       <tr><td>GNSS receiver, u-blox M9/M10 class with SMA</td><td class="n">1</td><td class="n">≈75</td><td class="n">75</td><td><span class="pill e">ESTIMATE</span></td><td>Attestation</td><td></td></tr>
       <tr><td>RockBLOCK 9704 + first data pack</td><td class="n">1</td><td class="n">279 + 29</td><td class="n">308</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td>Airtime only from Ground Control, managed in Cloudloop</td></tr>
-      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">3,783</td><td colspan="3"></td></tr>
+      <tr class="sub st"><td colspan="3">Subtotal</td><td class="n">3,783</td><td colspan="3"></td></tr>
 
       <tr class="sub"><td colspan="7">Power and safety</td></tr>
       <tr><td>BR Lithium-ion 14.8 V 18 Ah R3 (incl. $54 tariff surcharge)</td><td class="n">2</td><td class="n">504</td><td class="n">1,008</td><td><span class="pill v">VERIFIED</span></td><td>Cell origin: attestation (FY24 NDAA §154)</td><td>80 in stock. No BMS.</td></tr>
@@ -521,7 +627,7 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
       <tr><td>BR SOS leak sensor + 2 extra probes</td><td class="n">1</td><td class="n">35 + 30</td><td class="n">65</td><td><span class="pill v">VERIFIED</span></td><td>US vendor</td><td>Restocking soon</td></tr>
       <tr><td>Watchdog MCU + burn-wire driver, drop weight 400 g + burn link</td><td class="n">1</td><td class="n">≈80</td><td class="n">80</td><td><span class="pill e">ESTIMATE</span></td><td></td><td></td></tr>
       <tr><td>Galvanic timed release (backup)</td><td class="n">1</td><td class="n">≈50</td><td class="n">50</td><td><span class="pill q">QUOTE</span></td><td></td><td></td></tr>
-      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">1,458</td><td colspan="3"></td></tr>
+      <tr class="sub st"><td colspan="3">Subtotal</td><td class="n">1,458</td><td colspan="3"></td></tr>
 
       <tr class="sub"><td colspan="7">Payload and communications</td></tr>
       <tr><td>Cerulean Omniscan 450 SS side-scan sonar (2 transducers + 2 electronics modules)</td><td class="n">1</td><td class="n">5,440</td><td class="n">5,440</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td>5 in stock. 300 m without the M14 adapter. Electronics must be inside the hull.</td></tr>
@@ -531,7 +637,7 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
       <tr><td>Water Linked Modem M16 Extended (RS422, 10–30 V), vehicle + topside</td><td class="n">2</td><td class="n">≈2,500</td><td class="n">5,000</td><td><span class="pill q">QUOTE</span></td><td>Attestation</td><td>Current product, 600 m. 2 bytes per packet. Only public price is ≈€2,200 (2023).</td></tr>
       <tr><td>Topside: M16 pole mount, USB interface, laptop Wi-Fi AP</td><td class="n">1</td><td class="n">≈300</td><td class="n">300</td><td><span class="pill e">ESTIMATE</span></td><td></td><td></td></tr>
       <tr><td>Mast: GNSS, Iridium, 2.4/5 GHz antennas, LMR-195, PU potting, foil fairing</td><td class="n">1</td><td class="n">≈250</td><td class="n">250</td><td><span class="pill e">ESTIMATE</span></td><td></td><td>Check VSWR after potting: the resin detunes the antennas</td></tr>
-      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">19,775</td><td colspan="3"></td></tr>
+      <tr class="sub st"><td colspan="3">Subtotal</td><td class="n">19,775</td><td colspan="3"></td></tr>
 
       <tr class="total"><td colspan="3">Total (add 10–15% contingency)</td><td class="n">≈29,400</td><td colspan="3">Without DVL ≈ $21,100 · Single pack: −$504</td></tr>
     </tbody>
@@ -539,8 +645,9 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
   <p class="note crit"><b>Before ordering:</b> (1) Confirm the tube, flanges and caps are all one series, and decide locking vs non-locking. (2) Get Blue Trail's voltage and stall-current data and size the BEC to 4× stall. (3) Confirm WetLink, Bar30 and M16 depth ratings are ≥150 m. (4) Get NDAA or country-of-origin letters from every vendor not marked NDAA above. FY2020 NDAA §848 is generally read as covering unmanned aircraft. Whether it binds a UUV depends on the customer's contract terms. I did not look this up, so confirm it with the contracting officer.</p>
 </section>
 
-<section>
-  <div class="sec-head"><span class="no">08</span><h2>Sources</h2></div>
+<section id="s8">
+  <div class="sec-head"><div class="row"><span class="no">08</span><h2>Sources</h2></div></div>
+  <details class="src"><summary>39 vendor pages, datasheets and docs</summary>
   <ul class="sources">
     <li><a href="https://bluerobotics.com/wp-content/uploads/2025/10/Blue-Robotics-TB14-Aluminum-Tube-Derating.pdf">Blue Robotics TB14 aluminum tube derating</a></li>
     <li><a href="https://bluerobotics.com/store/watertight-enclosures/locking-series/wte-locking-tube-r1-vp/">BR locking enclosure tubes (6″ dims, revisions)</a></li>
@@ -582,6 +689,39 @@ Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
     <li><a href="https://MotionRc.com/collections/battery-eliminator-circuits/products/castle-creations-bec-2-0-voltage-regulator-010-0154-00">Castle BEC 2.0 (MotionRC)</a></li>
     <li><a href="https://www.newswire.com/view/content/castle-creations-inc-releases-high-voltage-battery-eliminator-circuit-17066075">Castle press release (USA assembly)</a></li>
   </ul>
+  </details>
 </section>
 
+</main>
 </div>
+<script>
+(function(){
+  var t=document.getElementById('bom'); if(!t) return;
+  var counts={'':0,v:0,e:0,q:0};
+  t.querySelectorAll('tbody tr').forEach(function(r){
+    if(r.classList.contains('sub')||r.classList.contains('total')) return;
+    var p=r.querySelector('.pill.v,.pill.e,.pill.q'); if(!p) return;
+    var k=p.classList.contains('v')?'v':p.classList.contains('e')?'e':'q';
+    r.classList.add('item'); r.dataset.s=k; counts[k]++; counts['']++;
+  });
+  var btns=document.querySelectorAll('.filters button');
+  btns.forEach(function(b){
+    b.querySelector('small').textContent=counts[b.dataset.f];
+    b.addEventListener('click',function(){
+      btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      if(b.dataset.f) t.dataset.f=b.dataset.f; else delete t.dataset.f;
+    });
+  });
+})();
+(function(){
+  var links={}; document.querySelectorAll('.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+  if(!('IntersectionObserver' in window)) return;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){
+      Object.values(links).forEach(function(a){a.classList.remove('on')});
+      var a=links[e.target.id]; if(a){a.classList.add('on'); if(a.scrollIntoView && window.innerWidth<1100){a.parentNode.parentNode.scrollLeft=a.offsetLeft-16;}}
+    }});
+  },{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('main section[id]').forEach(function(sct){io.observe(sct)});
+})();
+</script>
