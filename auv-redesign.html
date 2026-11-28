@@ -1,0 +1,587 @@
+<title>Surveillance AUV Rev B</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single engineering-report column, wide figures/tables scroll in their own frames */
+:root{
+  --bg:#F3F6F7; --panel:#FFFFFF; --fg:#13212B; --muted:#55666F; --line:#C9D4DA;
+  --accent:#0B6A86; --accent-soft:#DCEEF3; --ok:#2C7A4B; --warn:#A9561B; --bad:#B23A3A;
+  --ok-soft:#E1F1E7; --warn-soft:#F7E8DC; --bad-soft:#F6E0E0;
+  --display:"Archivo",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D151B; --panel:#141F27; --fg:#DCE6EB; --muted:#93A4AE; --line:#2B3B46;
+  --accent:#5DB8D4; --accent-soft:#16323D; --ok:#6CC28F; --warn:#E39A5E; --bad:#E57D7D;
+  --ok-soft:#173327; --warn-soft:#3A2717; --bad-soft:#3A1E1E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D151B; --panel:#141F27; --fg:#DCE6EB; --muted:#93A4AE; --line:#2B3B46;
+  --accent:#5DB8D4; --accent-soft:#16323D; --ok:#6CC28F; --warn:#E39A5E; --bad:#E57D7D;
+  --ok-soft:#173327; --warn-soft:#3A2717; --bad-soft:#3A1E1E; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+header{display:flex;flex-direction:column;gap:10px;border-bottom:2px solid var(--fg);padding-bottom:22px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-family:var(--display);font-weight:700;font-size:24px;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:17px;margin:8px 0 0}
+p{margin:0;max-width:72ch}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.sec-head .no{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.specs div{background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.specs b{font-family:var(--mono);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
+.specs span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--bg);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px;white-space:nowrap}
+tr.sub td{font-weight:600;background:var(--accent-soft)}
+tr.total td{font-weight:700;border-top:2px solid var(--fg)}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:3px;white-space:nowrap}
+.v{background:var(--ok-soft);color:var(--ok)} .e{background:var(--warn-soft);color:var(--warn)} .q{background:var(--accent-soft);color:var(--accent)} .x{background:var(--bad-soft);color:var(--bad)}
+.note{border-left:3px solid var(--warn);padding:10px 14px;background:var(--panel);max-width:none}
+.note.crit{border-left-color:var(--bad)}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:76ch}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+figure .scroll{overflow-x:auto}
+figure svg{display:block;width:100%;height:auto;min-width:720px;color:var(--fg);font-family:var(--mono)}
+figure svg.narrow{min-width:300px;max-width:440px;margin:0 auto}
+figcaption{font-size:13px;color:var(--muted);max-width:none}
+code,.mono{font-family:var(--mono);font-size:13px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.two>*{min-width:0}
+pre{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;overflow-x:auto;margin:0;line-height:1.5}
+.sources{font-size:13px;columns:2 320px;gap:28px}
+.sources li{break-inside:avoid}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Design review · Rev B · 27 Nov 2026</div>
+  <h1>Autonomous Surveillance AUV, Rev B</h1>
+  <p>Ground-up redesign of the Blueprint “Autonomous Surveillance AUV” to fix packaging, waterproofing, power isolation and procurement problems. It moves to a 150 mm aluminum pressure hull, a flooded tail with pressure-rated servos, NDAA-listed ARK avionics, split power rails with independent safety logic, and a side-scan sonar payload. Prices were checked on 27 Nov 2026. Every line in the parts list is tagged with how much to trust it.</p>
+  <div class="legend">
+    <span><span class="pill v">VERIFIED</span> price or spec read from a vendor or retailer page (linked under Sources)</span>
+    <span><span class="pill e">ESTIMATE</span> engineering estimate, no live listing found</span>
+    <span><span class="pill q">QUOTE</span> vendor quote required</span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><span class="no">00</span><h2>Vehicle at a glance</h2></div>
+  <div class="specs">
+    <div><b>150 m</b><span>Rated depth (end-cap limited)</span></div>
+    <div><b>100 m</b><span>Operating depth</span></div>
+    <div><b>≈1.02 m</b><span>Length overall</span></div>
+    <div><b>Ø164 mm</b><span>Hull OD (150 mm ID)</span></div>
+    <div><b>≈14 kg</b><span>Mass in air (est.)</span></div>
+    <div><b>533 Wh</b><span>2× 4S Li-ion packs</span></div>
+    <div><b>≈4.6 h</b><span>Endurance at 3 kn (range 3.5–5.7)</span></div>
+    <div><b>≈$29.4k</b><span>BOM, $21.1k without DVL</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="no">01</span><h2>What changed from Rev A, and why</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Rev A part</th><th>Problem</th><th>Rev B replacement</th></tr></thead>
+    <tbody>
+      <tr><td>BR 4″ aluminum tube 450 mm + acrylic dome</td><td>Too small for the Orin, two packs and cable bend room. The acrylic dome is the weak point for depth.</td><td>BR 6″ series aluminum tube, 500 mm, with aluminum end caps at both ends. Camera moves to its own 400 m housing.</td></tr>
+      <tr><td>N52 radial magnetic fin couplings</td><td>Weak torque through the wall, slip under load, eddy-current losses</td><td>Pressure-rated Blue Trail servos in a flooded tailcone, driving the fin stocks directly</td></tr>
+      <tr><td>Savox SW-0231MG ×4</td><td>Splash-proof only, not depth-rated</td><td>Blue Trail SER-201X ×4 (200 m standard, 400 m with the aluminum case)</td></tr>
+      <tr><td>Holybro Pixhawk 6C</td><td>Chinese-made, not NDAA</td><td>ARKV6X on the ARK Jetson PAB carrier (ARK lists both as US-built and NDAA-compliant)</td></tr>
+      <tr><td>Jetson Nano 4GB Dev Kit</td><td>Dev kit is listed as EOL by NVIDIA. Too slow for sonar and vision.</td><td>Jetson Orin Nano 8GB (ARK NDAA bundle, with NDAA SSD)</td></tr>
+      <tr><td>Adafruit BNO085</td><td>Consumer IMU with poor magnetic heading next to motors and batteries</td><td>VectorNav VN-100 AHRS with thermal calibration (US)</td></tr>
+      <tr><td>Matek PDB-HEX 5V/12V</td><td>Chinese-made. Servos and compute share a rail, so servo stalls brown out the compute.</td><td>Separate rails: 5 V logic module, 20 A servo BEC, 12 V sensor buck, independent safety rail</td></tr>
+      <tr><td>BR Basic ESC 30A</td><td>NDAA status unknown</td><td>ARK 4IN1 ESC (one channel used, bidirectional; US-made, NDAA, Blue UAS Framework)</td></tr>
+      <tr><td>Water Linked Modem M64</td><td><span class="pill x">RETIRED</span> per Water Linked</td><td>Water Linked Modem M16 Extended (RS422, 10–30 V) ×2, vehicle + topside. Current product, 600 m.</td></tr>
+      <tr><td>RockBLOCK 9603 in a printed top housing</td><td>Bare electronics in an FDM pod. The 9603 is still sold ($302) but the 9704 is its successor.</td><td>RockBLOCK 9704 inside the hull. GNSS, Iridium and Wi-Fi antennas solid-potted in a foil mast.</td></tr>
+      <tr><td>BR Low-Light HD USB camera (in dome)</td><td>Needs the dome; board origin unclear</td><td>DeepWater Exploration exploreHD 3.0, 400 m aluminum housing</td></tr>
+      <tr><td>Printed DVL / modem / beacon mounts</td><td>Printed parts carrying sensor loads</td><td>Machined 6061 saddles. Prints are kept only for flooded, unloaded fairings.</td></tr>
+      <tr><td>(none)</td><td>No imaging sonar, leak detection, kill switch or ascent failsafe</td><td>Omniscan 450 SS, SOS leak sensor, Hall kill switch, watchdog with burn-wire drop weight and galvanic backup</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><b>Build steps that are now invalid:</b> 1.2 (printed beacon housing and mounts), 1.4 and 4.3 (4″ hull, dome, O-ring kit), 1.5 and 4.4 (magnetic fin couplings, printed beacon housing), 2.1–2.6 (Matek PDB, Pixhawk, Savox, BNO085, Jetson Nano and M64 wiring), 3.1–3.4 (ArduSub flash and bring-up on the old parts), 4.1 (it mounts the fin servos inside the sled; they now sit in the flooded tail), 4.2 (printed stern shroud), and the “QGroundControl / ArduSub” toolchain assumption. Still valid with Rev B parts: 2.7 (rail checks before loads), the sealing in 4.3, and the 4.5 vacuum test, now through the BR vent plug on the aft cap.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="no">02</span><h2>Hull, depth rating and packaging</h2></div>
+  <p>The pressure hull is a Blue Robotics 6″ <b>locking-series</b> aluminum tube (BR-106281-500): 500 mm long, 150 ± 0.5 mm ID, 163.9 mm OD, type III anodized 6061-T6. The locking series is the current line. BR no longer lists a 6″ aluminum tube in the non-locking series. Use locking 6″ O-ring flanges (BR-102201, 36 mm long) at both ends with aluminum end caps. Confirm with BR which 6″ aluminum caps fit the locking flange before ordering. BR says its non-locking 6″ caps fit only the non-locking enclosure.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Component</th><th>Rated depth</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><td>6″ aluminum tube 500 mm, locking (BR-106281-500)</td><td class="n">650–800 m</td><td><span class="pill v">VERIFIED</span> Apr 2026 revision history says 800 m. The spec table is ambiguous, so take the lower figure. The older grooved non-locking tube (BR-101411-500) was derated to 500 m by TB14.</td></tr>
+      <tr><td>6″ aluminum end cap, 15× M10, 6061 (BR-102205-004)</td><td class="n"><b>150 m</b></td><td><span class="pill v">VERIFIED</span> <b>This sets the vehicle rating.</b> BR also lists a 7075-T6 6″ cap at 1000 m (BR-102205-001); hole pattern not confirmed. Avoid the 12×M14+12×M10 cap (listed at 65 m elsewhere).</td></tr>
+      <tr><td>Blue Trail SER-201X servos</td><td class="n">200 m</td><td><span class="pill v">VERIFIED</span> 400 m with the hard-anodized case option</td></tr>
+      <tr><td>DVL A50 / Omniscan 450 SS / exploreHD 3.0</td><td class="n">300 / 300 / 400 m</td><td><span class="pill v">VERIFIED</span> Omniscan drops to 50 m if mounted with its M14 adapter, so don't use the adapter.</td></tr>
+      <tr><td>Modem M16</td><td class="n">600 m</td><td><span class="pill v">VERIFIED</span> Water Linked docs</td></tr>
+      <tr><td>WetLink penetrators, Bar30</td><td class="n">confirm</td><td><span class="pill q">CHECK</span> confirm each datasheet is ≥150 m before ordering</td></tr>
+    </tbody>
+  </table></div>
+  <p>Design point: <b>100 m operating, 150 m rated</b>, so 1.5× margin at the weakest part. To go deeper, use the 7075 caps or custom-machined caps. After that the servos (200 m) set the limit, and WetLink and Bar30 still need confirming.</p>
+
+  <h3>Internal layout, side view</h3>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 940 330" role="img" aria-label="Side view: two cylindrical battery packs end to end on the lower deck, compute stack and electronics on the upper deck, 45 mm cable service zones at both end caps, flooded nose and tailcone outside the pressure hull.">
+      <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+      <!-- nose fairing -->
+      <path d="M158,100 C90,100 30,130 30,170 C30,210 90,240 158,240" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="38" y="160" width="42" height="20"/>
+      <text x="59" y="196" font-size="10" text-anchor="middle" fill="currentColor">exploreHD</text>
+      <text style="fill:var(--muted)" x="95" y="128" font-size="10">foam</text>
+      <!-- end caps -->
+      <rect style="fill:var(--line)" x="158" y="100" width="17" height="140" stroke="currentColor"/>
+      <rect style="fill:var(--line)" x="600" y="100" width="17" height="140" stroke="currentColor"/>
+      <!-- tube walls -->
+      <rect x="175" y="100" width="425" height="140" fill="none" stroke="currentColor" stroke-width="2"/>
+      <line x1="175" y1="106" x2="600" y2="106" stroke="currentColor" stroke-width=".6"/>
+      <line x1="175" y1="234" x2="600" y2="234" stroke="currentColor" stroke-width=".6"/>
+      <!-- service zones -->
+      <rect style="fill:var(--warn-soft)" x="192" y="107" width="38" height="126" opacity=".8"/>
+      <rect style="fill:var(--warn-soft)" x="545" y="107" width="38" height="126" opacity=".8"/>
+      <!-- sled -->
+      <line x1="232" y1="167" x2="543" y2="167" stroke="currentColor" stroke-width="2.5"/>
+      <!-- batteries -->
+      <rect style="fill:var(--ok-soft);stroke:var(--ok)" x="235" y="170" width="124" height="62" rx="6"/>
+      <text x="297" y="198" font-size="11" text-anchor="middle" fill="currentColor">Battery A</text>
+      <text style="fill:var(--muted)" x="297" y="212" font-size="10" text-anchor="middle">Ø74 × 146</text>
+      <rect style="fill:var(--ok-soft);stroke:var(--ok)" x="367" y="170" width="124" height="62" rx="6"/>
+      <text x="429" y="198" font-size="11" text-anchor="middle" fill="currentColor">Battery B</text>
+      <text style="fill:var(--muted)" x="429" y="212" font-size="10" text-anchor="middle">Ø74 × 146</text>
+      <rect style="fill:var(--panel)" x="498" y="190" width="42" height="42" stroke="currentColor"/>
+      <text x="519" y="208" font-size="9" text-anchor="middle" fill="currentColor">power</text>
+      <text x="519" y="220" font-size="9" text-anchor="middle" fill="currentColor">deck</text>
+      <!-- upper deck -->
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="235" y="129" width="98" height="32"/>
+      <text x="284" y="149" font-size="10" text-anchor="middle" fill="currentColor">Orin + ARKV6X</text>
+      <path style="fill:var(--line)" d="M245,129 L245,110 Q284,104 323,110 L323,129 Z" stroke="currentColor" stroke-width=".8"/>
+      <text x="284" y="122" font-size="9" text-anchor="middle" fill="currentColor">heat saddle</text>
+      <rect style="fill:var(--panel)" x="341" y="145" width="34" height="16" stroke="currentColor"/>
+      <text x="358" y="157" font-size="9" text-anchor="middle" fill="currentColor">VN100</text>
+      <rect style="fill:var(--panel)" x="380" y="135" width="50" height="26" stroke="currentColor"/>
+      <text x="405" y="152" font-size="9" text-anchor="middle" fill="currentColor">GbE sw</text>
+      <rect style="fill:var(--panel)" x="435" y="140" width="34" height="21" stroke="currentColor"/>
+      <text x="452" y="154" font-size="9" text-anchor="middle" fill="currentColor">ESC</text>
+      <rect style="fill:var(--panel)" x="473" y="135" width="66" height="26" stroke="currentColor"/>
+      <text x="506" y="146" font-size="8.5" text-anchor="middle" fill="currentColor">RockBLOCK</text>
+      <text x="506" y="156" font-size="8.5" text-anchor="middle" fill="currentColor">+ GNSS + MCU</text>
+      <rect x="341" y="114" width="89" height="17" style="fill:var(--accent-soft);stroke:var(--accent)" stroke-dasharray="3 2"/>
+      <text x="385" y="126" font-size="8.5" text-anchor="middle" fill="currentColor">Omniscan PCBs ×2</text>
+      <!-- leak probes -->
+      <circle style="fill:var(--bad)" cx="205" cy="229" r="3.5"/><circle style="fill:var(--bad)" cx="570" cy="229" r="3.5"/>
+      <!-- external: M16, Hall, drop weight, DVL, mast -->
+      <rect style="fill:var(--panel)" x="190" y="78" width="26" height="22" stroke="currentColor"/>
+      <text x="203" y="72" font-size="10" text-anchor="middle" fill="currentColor">M16</text>
+      <circle style="fill:var(--warn)" cx="166" cy="94" r="5"/>
+      <text x="150" y="80" font-size="10" text-anchor="end" fill="currentColor">Hall puck</text>
+      <rect style="fill:var(--muted)" x="196" y="240" width="40" height="14"/>
+      <text x="216" y="270" font-size="10" text-anchor="middle" fill="currentColor">drop wt</text>
+      <rect style="fill:var(--panel)" x="380" y="240" width="40" height="10" stroke="currentColor"/>
+      <text x="400" y="270" font-size="10" text-anchor="middle" fill="currentColor">DVL A50</text>
+      <rect style="stroke:var(--accent)" x="255" y="216" width="190" height="10" fill="none" stroke-dasharray="5 3"/>
+      <text style="fill:var(--accent)" x="350" y="290" font-size="10" text-anchor="middle">Omniscan transducers, port + stbd (hull sides, dashed)</text>
+      <line style="stroke:var(--accent)" x1="350" y1="282" x2="350" y2="228" stroke-width=".6"/>
+      <path style="fill:var(--panel)" d="M552,100 L560,30 L580,30 L578,100" stroke="currentColor"/>
+      <text x="590" y="44" font-size="10" fill="currentColor">potted mast</text>
+      <text style="fill:var(--muted)" x="590" y="56" font-size="9">GNSS · Iridium · Wi-Fi</text>
+      <!-- tailcone -->
+      <path d="M617,100 L860,150 L860,190 L617,240" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+      <rect style="fill:var(--panel)" x="650" y="160" width="60" height="20" stroke="currentColor"/>
+      <text x="680" y="174" font-size="9" text-anchor="middle" fill="currentColor">4× servo</text>
+      <path style="fill:var(--line)" d="M740,126 L790,112 L812,112 L800,134 Z" stroke="currentColor"/>
+      <path style="fill:var(--line)" d="M740,214 L790,228 L812,228 L800,206 Z" stroke="currentColor"/>
+      <text x="790" y="104" font-size="10" text-anchor="middle" fill="currentColor">X-tail fins</text>
+      <line x1="830" y1="148" x2="830" y2="192" stroke="currentColor" stroke-width="3"/>
+      <text x="830" y="210" font-size="9" text-anchor="middle" fill="currentColor">stator</text>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="860" y="150" width="34" height="40"/>
+      <text x="877" y="205" font-size="10" text-anchor="middle" fill="currentColor">T200</text>
+      <!-- dimensions -->
+      <line x1="175" y1="312" x2="600" y2="312" stroke="currentColor" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text x="387" y="306" font-size="10" text-anchor="middle" fill="currentColor">tube 500 mm (≈450 mm free bore inside flanges, est.)</text>
+      <text style="fill:var(--warn)" x="211" y="170" font-size="9" text-anchor="middle" transform="rotate(-90 211 170)">45 mm cable zone</text>
+      <text style="fill:var(--warn)" x="564" y="170" font-size="9" text-anchor="middle" transform="rotate(-90 564 170)">45 mm cable zone</text>
+    </svg>
+    </div>
+    <figcaption>Side view, scale about 0.85 px/mm. Packs sit end to end on the lower deck with the heavy mass low and mid-body. Compute sits above, near the center of buoyancy. The shaded 45 mm zones at each cap keep penetrator cables at or above 5× their OD as bend radius. Red dots mark the leak probes at the lowest point at each end.</figcaption>
+  </figure>
+
+  <div class="two">
+    <figure>
+      <svg class="narrow" viewBox="0 0 420 405" role="img" aria-label="Cross-section: 150 mm bore with a 74 mm battery low, a 3 mm sled plate on the centerline, the 72 mm wide compute stack above it and an aluminum heat saddle bridging to the hull crown.">
+        <circle style="fill:var(--line)" cx="210" cy="200" r="164" stroke="currentColor"/>
+        <circle style="fill:var(--panel)" cx="210" cy="200" r="150" stroke="currentColor"/>
+        <circle style="fill:var(--ok-soft);stroke:var(--ok)" cx="210" cy="272.8" r="74.2"/>
+        <text x="210" y="278" font-size="12" text-anchor="middle" fill="currentColor">Battery Ø74.2</text>
+        <rect x="80" y="190" width="260" height="6" fill="currentColor"/>
+        <text x="90" y="186" font-size="11" fill="currentColor">sled 3 mm 6061</text>
+        <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="138" y="104" width="144" height="74"/>
+        <text x="210" y="138" font-size="12" text-anchor="middle" fill="currentColor">ARK PAB + Orin</text>
+        <text style="fill:var(--muted)" x="210" y="154" font-size="11" text-anchor="middle">116 × 72 × 37</text>
+        <path style="fill:var(--line)" d="M150,104 L150,62.5 A150,150 0 0 1 270,62.5 L270,104 Z" stroke="currentColor"/>
+        <text x="210" y="96" font-size="11" text-anchor="middle" fill="currentColor">Al saddle + gap pad</text>
+        <line style="stroke:var(--bad)" x1="282" y1="104" x2="300" y2="80" stroke-width="1.5"/>
+        <text style="fill:var(--bad)" x="304" y="104" font-size="11">15 mm</text>
+        <line style="stroke:var(--bad)" x1="210" y1="347" x2="210" y2="350" stroke-width="2"/>
+        <text style="fill:var(--bad)" x="210" y="392" text-anchor="middle" font-size="11">1.5 mm to wall</text>
+        <text x="210" y="24" font-size="11" text-anchor="middle" fill="currentColor">ID 150 · OD ≈164 (2 px/mm)</text>
+      </svg>
+      <figcaption>Cross-section at the compute stack. Tightest point: the pack bottom sits 1.5 mm off the wall. Use a cradle with 1 mm neoprene pads, not bare contact. The stack's upper corners are 60 mm from center, leaving 15 mm to the wall.</figcaption>
+    </figure>
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <h3 style="margin:0">Clearance checks</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Check</th><th class="n">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Axial: cable zone 45 + packs 146 + 10 + 146 + power deck 50 + cable zone 45</td><td class="n">442 ≤ ≈450 mm ✓ (8 mm)</td></tr>
+          <tr><td>Omniscan electronics ×2 on a mezzanine at 48–65 mm above center (chord ≈74 mm wide)</td><td class="n">fits if PCBs ≤ 70 mm wide · unverified</td></tr>
+          <tr><td>Pack in bore (Ø74.2, centered 36.4 mm low)</td><td class="n">1.5 mm ✓ tight</td></tr>
+          <tr><td>Compute corner radius √(36²+48²)</td><td class="n">60 vs 75 mm ✓</td></tr>
+          <tr><td>Bend radius, 8.5 mm cable at 5×D</td><td class="n">43 ≤ 45 mm ✓</td></tr>
+          <tr><td>Bend radius, LMR-195 coax (≈5 mm, 5×D)</td><td class="n">25 mm ✓</td></tr>
+          <tr><td>Thermal: Orin 15 W through 80×60 mm, 1.5 mm, 3 W/m·K gap pad</td><td class="n">ΔT ≈ 1.6 K pad, ≈5 K total ✓</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:13.5px">The axial budget has only 8 mm of slack. The ≈450 mm free bore assumes about 25 mm of each 36 mm flange sits inside the tube; BR does not publish that figure. Pull it from BR's CAD before cutting the sled. Cerulean's manual says the two Omniscan electronics modules must live in a dry enclosure, so they go inside the hull. Their board size is unpublished; read it off BR's 2D drawing. The hull sinks heat well in water and poorly in air, so cap the Orin at its 7 W mode on the bench.</p>
+    </div>
+  </div>
+
+  <h3>Penetrator schedule (15× M10 per cap, every external device)</h3>
+  <div class="two">
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>Forward cap</th><th>Fitting</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td>exploreHD camera</td><td>WetLink M10</td></tr>
+        <tr><td>F2</td><td>Omniscan 450 SS (port)</td><td>WetLink M10</td></tr>
+        <tr><td>F3</td><td>Omniscan 450 SS (stbd / second lead)</td><td>WetLink M10 (spare if single cable)</td></tr>
+        <tr><td>F4</td><td>DVL A50</td><td>WetLink M10</td></tr>
+        <tr><td>F5</td><td>Modem M16 (vehicle)</td><td>WetLink M10</td></tr>
+        <tr><td>F6</td><td>Hall kill puck (potted)</td><td>WetLink M10</td></tr>
+        <tr><td>F7</td><td>Burn-wire release</td><td>WetLink M10</td></tr>
+        <tr><td>F8</td><td>Wi-Fi coax from mast (run along hull)</td><td>WetLink M10, LMR-195</td></tr>
+        <tr><td>F9</td><td>Service Ethernet + bench power pigtail</td><td>WetLink M10 to inline SubConn Micro 8-pin + dummy plug</td></tr>
+        <tr><td>F10–F15</td><td>Spare</td><td>BR blanking plugs</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>Aft cap</th><th>Fitting</th></tr></thead>
+      <tbody>
+        <tr><td>A1</td><td>T200 thruster, 3-phase</td><td>WetLink M10</td></tr>
+        <tr><td>A2–A5</td><td>Fin servos ×4 (Blue Trail cable to Cobalt bulkhead on servo)</td><td>WetLink M10 ×4</td></tr>
+        <tr><td>A6</td><td>Bar30 depth #1 (autopilot)</td><td>Bar30 threads into M10</td></tr>
+        <tr><td>A7</td><td>Bar30 depth #2 (safety watchdog)</td><td>Bar30 threads into M10</td></tr>
+        <tr><td>A8</td><td>GNSS antenna coax</td><td>WetLink M10, LMR-195</td></tr>
+        <tr><td>A9</td><td>Iridium antenna coax</td><td>WetLink M10, LMR-195</td></tr>
+        <tr><td>A10</td><td>Vent / vacuum test port</td><td>BR vent plug</td></tr>
+        <tr><td>A11–A15</td><td>Spare</td><td>BR blanking plugs</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <p>19 of 30 holes are used. Topside gear is not on the vehicle: the second M16 hangs from a pole on the support boat, wired to the topside laptop.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="no">03</span><h2>Propulsion, steering and roll torque</h2></div>
+  <ul>
+    <li><b>No shaft seals and no magnetic couplings.</b> The T200 is a flooded brushless motor, and the Blue Trail servos are sealed, pressure-rated units. Everything aft of the aft cap is flooded. The tailcone is a free-flooding fairing on a machined 6061 servo frame bolted to the aft flange.</li>
+    <li><b>X-tail, four independent fins.</b> Each servo drives its own titanium fin stock (Blue Trail Ti hub, $29). PX4 control allocation mixes pitch, yaw and roll across the four fins, so a jammed fin is survivable.</li>
+    <li><b>Roll torque, sized.</b> At cruise the T200 shaft makes about 39 W at about 1,800 rpm, so Q ≈ 0.21 N·m. With CG 10 mm below CB and 14 kg mass, the righting moment is 1.37·sin φ N·m. Uncorrected, the hull would sit at about <b>9° roll</b>.</li>
+    <li><b>Fix:</b> a 5-vane pre-swirl stator ring ahead of the prop, pitched against the prop's rotation and sized to cancel torque at 3 kn. It is printed in PETG-CF or ASA, which is fine because it carries no electronics. The fins trim the remainder. One X-tail fin of 80 × 90 mm at 3 kn gives about 1.9 N per 5° of deflection, so four fins give about 0.19 N·m of roll per degree of differential. About 1° covers off-design speeds.</li>
+    <li>Counter-rotating propulsion was considered. There is no off-the-shelf coaxial T200 pair, and a custom gearbox brings back a rotating seal. The stator is the lower-risk choice.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sec-head"><span class="no">04</span><h2>Power and safety architecture</h2></div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 980 470" role="img" aria-label="Power tree: two fused packs feed a Hall-enabled main switch. Switched battery feeds the ESC, a 20 A servo BEC, a 5 V logic module, a 12 V sensor buck and the DVL directly. An always-on safety rail upstream of the switch powers the watchdog, which can fire the burn-wire and kill the main switch.">
+      <defs><marker id="pa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+      <g font-size="12" fill="currentColor">
+      <rect style="fill:var(--ok-soft);stroke:var(--ok)" x="20" y="60" width="150" height="48"/><text x="95" y="80" text-anchor="middle">Battery A 4S 18Ah</text><text style="fill:var(--muted)" x="95" y="97" text-anchor="middle" font-size="10.5">266 Wh</text>
+      <rect style="fill:var(--ok-soft);stroke:var(--ok)" x="20" y="130" width="150" height="48"/><text x="95" y="150" text-anchor="middle">Battery B 4S 18Ah</text><text style="fill:var(--muted)" x="95" y="167" text-anchor="middle" font-size="10.5">266 Wh</text>
+      <polyline points="170,84 200,84 200,120" fill="none" stroke="currentColor"/><polyline points="170,154 200,154 200,120" fill="none" stroke="currentColor"/>
+      <text x="176" y="78" font-size="10">40 A</text><text x="176" y="148" font-size="10">40 A</text>
+      <circle cx="200" cy="120" r="4" fill="currentColor"/>
+      <line x1="200" y1="120" x2="230" y2="120" stroke="currentColor" marker-end="url(#pa)"/>
+      <rect style="fill:var(--panel)" x="232" y="92" width="150" height="56" stroke="currentColor" stroke-width="1.6"/><text x="307" y="114" text-anchor="middle">Main switch</text><text style="fill:var(--muted)" x="307" y="131" text-anchor="middle" font-size="10.5">40 A MOSFET, rev-prot.</text>
+      <rect style="fill:var(--warn-soft);stroke:var(--warn)" x="232" y="16" width="150" height="40"/><text x="307" y="34" text-anchor="middle">Hall puck (external)</text><text style="fill:var(--muted)" x="307" y="49" text-anchor="middle" font-size="10">magnet on = OFF</text>
+      <line style="stroke:var(--warn)" x1="307" y1="56" x2="307" y2="90" marker-end="url(#pa)"/><text style="fill:var(--warn)" x="313" y="76" font-size="10">enable</text>
+      <line x1="382" y1="120" x2="420" y2="120" stroke="currentColor"/>
+      <text x="386" y="112" font-size="10">INA228</text>
+      <line x1="420" y1="40" x2="420" y2="340" stroke="currentColor" stroke-width="3"/>
+      <text style="fill:var(--muted)" x="428" y="358" font-size="10.5">VBAT switched 12.0–16.8 V</text>
+      <!-- branches -->
+      <line x1="420" y1="50" x2="460" y2="50" stroke="currentColor" marker-end="url(#pa)"/>
+      <rect style="fill:var(--panel)" x="462" y="30" width="180" height="40" stroke="currentColor"/><text x="552" y="55" text-anchor="middle">ARK 4IN1 ESC (1 ch)</text>
+      <line x1="642" y1="50" x2="700" y2="50" stroke="currentColor" marker-end="url(#pa)"/><text x="648" y="44" font-size="10">3-phase</text>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="702" y="30" width="250" height="40"/><text x="827" y="55" text-anchor="middle">T200 thruster (≈65 W cruise)</text>
+
+      <line x1="420" y1="115" x2="460" y2="115" stroke="currentColor" marker-end="url(#pa)"/>
+      <rect style="fill:var(--panel)" x="462" y="95" width="180" height="40" stroke="currentColor"/><text x="552" y="112" text-anchor="middle">Castle BEC 2.0 20 A</text><text style="fill:var(--muted)" x="552" y="127" text-anchor="middle" font-size="10">servo rail only</text>
+      <line x1="642" y1="115" x2="700" y2="115" stroke="currentColor" marker-end="url(#pa)"/>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="702" y="95" width="250" height="40"/><text x="827" y="120" text-anchor="middle">4× SER-201X fin servos</text>
+
+      <line x1="420" y1="185" x2="460" y2="185" stroke="currentColor" marker-end="url(#pa)"/>
+      <rect style="fill:var(--panel)" x="462" y="165" width="180" height="40" stroke="currentColor"/><text x="552" y="182" text-anchor="middle">5 V logic supply</text><text style="fill:var(--muted)" x="552" y="197" text-anchor="middle" font-size="10">≥6 A continuous</text>
+      <line x1="642" y1="185" x2="700" y2="185" stroke="currentColor" marker-end="url(#pa)"/>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="702" y="160" width="250" height="50"/><text x="827" y="180" text-anchor="middle">Jetson PAB: Orin + ARKV6X</text><text style="fill:var(--muted)" x="827" y="197" text-anchor="middle" font-size="10">USB/5 V: camera, GNSS, RockBLOCK, VN-100</text>
+
+      <line x1="420" y1="255" x2="460" y2="255" stroke="currentColor" marker-end="url(#pa)"/>
+      <rect style="fill:var(--panel)" x="462" y="235" width="180" height="40" stroke="currentColor"/><text x="552" y="252" text-anchor="middle">12 V buck, 3 A</text><text style="fill:var(--muted)" x="552" y="267" text-anchor="middle" font-size="10">sensor rail</text>
+      <line x1="642" y1="255" x2="700" y2="255" stroke="currentColor" marker-end="url(#pa)"/>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="702" y="235" width="250" height="40"/><text x="827" y="260" text-anchor="middle">Omniscan ×2 · GbE switch · M16 (RS422)</text>
+
+      <line x1="420" y1="320" x2="700" y2="320" stroke="currentColor" marker-end="url(#pa)"/><text x="470" y="313" font-size="10">VBAT direct, 3 A fuse</text>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="702" y="300" width="250" height="40"/><text x="827" y="325" text-anchor="middle">DVL A50 (10–30 V, 35 W surge)</text>
+
+      <!-- safety rail -->
+      <polyline style="stroke:var(--bad)" points="200,124 200,410 230,410" fill="none" stroke-dasharray="5 3" marker-end="url(#pa)"/>
+      <text style="fill:var(--bad)" x="206" y="395" font-size="10">1 A fuse</text>
+      <rect style="fill:var(--bad-soft);stroke:var(--bad)" x="232" y="390" width="150" height="44"/><text x="307" y="408" text-anchor="middle">Safety rail</text><text style="fill:var(--muted)" x="307" y="424" text-anchor="middle" font-size="10">always on, µA LDO</text>
+      <line style="stroke:var(--bad)" x1="382" y1="412" x2="460" y2="412" marker-end="url(#pa)"/>
+      <rect style="fill:var(--bad-soft);stroke:var(--bad)" x="462" y="390" width="180" height="44"/><text x="552" y="408" text-anchor="middle">Watchdog MCU</text><text style="fill:var(--muted)" x="552" y="424" text-anchor="middle" font-size="10">Bar30 #2 · leak · heartbeat</text>
+      <line style="stroke:var(--bad)" x1="642" y1="412" x2="700" y2="412" marker-end="url(#pa)"/><text style="fill:var(--bad)" x="648" y="405" font-size="10">fire 2 A</text>
+      <rect style="fill:var(--bad-soft);stroke:var(--bad)" x="702" y="390" width="250" height="44"/><text x="827" y="417" text-anchor="middle">Burn-wire → drop weight</text>
+      <polyline style="stroke:var(--bad)" points="552,390 552,372 360,372 360,150" fill="none" stroke-dasharray="5 3" marker-end="url(#pa)"/>
+      <text style="fill:var(--bad)" x="366" y="366" font-size="10">kill propulsion</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Power tree. Servo current never shares a regulator with compute: a stalled fin can pull the servo rail down without touching the 5 V logic rail. The red safety path taps the battery upstream of the main switch, so the drop weight can still fire after a kill or a main-switch failure.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Kill switch.</b> An omnipolar Hall sensor is potted in epoxy in a puck on the forward cap, wired in through F6. It drives the enable on a 40 A reverse-protected high-side MOSFET switch. Logic is magnet on = OFF: a tethered “REMOVE BEFORE DIVE” magnet keeps the vehicle dead on deck, and putting the magnet back kills it.</li>
+    <li><b>Leak detection.</b> BR SOS leak sensor with probes at the lowest point of each service zone. It goes to the watchdog and to an ARKV6X GPIO. Any leak means surface.</li>
+    <li><b>Ascent failsafe, three layers.</b> (1) Trim slightly positive, +0.1 to +0.2 kg with the weight fitted, so a dead vehicle drifts up. (2) A ≈400 g drop weight on a burn-wire. The watchdog fires it on leak, depth over 120 m, lost autopilot heartbeat for more than 30 s while submerged, mission time over the limit, or pack voltage under 13.2 V. It also fires on a 2-byte acoustic abort code. Dropping it adds about +0.5 kg of lift. (3) A galvanic timed release in series as a power-independent backup, set to the longest mission plus margin.</li>
+    <li><b>Batteries.</b> BR packs have no BMS. Fuse each pack separately, parallel them only at matched state of charge, and charge on the bench through balance leads. The SubConn port carries Ethernet and bench power only. Ask Blue Robotics for cell origin. FY2024 NDAA §154 is reported to restrict DoD battery buys from named Chinese cell makers starting Oct 2027; I did not check the statute text, so confirm it.</li>
+    <li><b>Corrosion.</b> 316 fasteners in anodized 6061: use Tef-Gel on all threads, nylon isolators on the servo frame, and a zinc or aluminum anode on the tail frame.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sec-head"><span class="no">05</span><h2>Power budget and endurance at 3 kn</h2></div>
+  <div class="two">
+    <div class="tbl"><table>
+      <thead><tr><th>Load</th><th class="n">Avg W</th><th>Basis</th></tr></thead>
+      <tbody>
+        <tr><td>T200 propulsion at 1.54 m/s</td><td class="n">65</td><td><span class="pill e">MODEL</span> range 50–90</td></tr>
+        <tr><td>Jetson Orin Nano (15 W mode, average)</td><td class="n">10.0</td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>ARK carrier + ARKV6X</td><td class="n">2.5</td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>Omniscan 450 SS</td><td class="n">7.0</td><td><span class="pill v">5 idle / 10 max</span></td></tr>
+        <tr><td>DVL A50</td><td class="n">4.0</td><td><span class="pill v">4 W avg</span></td></tr>
+        <tr><td>4× fin servos (holding + corrections)</td><td class="n">2.4</td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>exploreHD camera</td><td class="n">1.5</td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>Ethernet switch</td><td class="n">1.5</td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>M16 modem (mostly receive)</td><td class="n">1.0</td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>VN-100, GNSS / Iridium idle, sensors, watchdog</td><td class="n">0.7</td><td><span class="pill e">ASSUMED</span></td></tr>
+        <tr><td>Regulator losses (10% of hotel)</td><td class="n">3.1</td><td></td></tr>
+        <tr class="total"><td>Total</td><td class="n">≈99</td><td>hotel ≈34 W</td></tr>
+      </tbody>
+    </table></div>
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <pre>Drag     D = ½·ρ·CdA·v²
+           ρ = 1025 kg/m³, v = 1.543 m/s (3 kn)
+         CdA = 0.0088 m²  (body 0.0043, DVL 0.0016,
+               side-scan 0.0010, fins+mast 0.0009,
+               misc 0.0010)
+           D ≈ 10.7 N  →  P_useful = 16.6 W
+  η_overall  = 0.25 (prop × motor × ESC; 0.18–0.33)
+  P_prop     ≈ 65 W (50–90 W)
+
+Energy   2 × 266.4 Wh × 0.85 usable = 453 Wh</pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Case</th><th class="n">Total W</th><th class="n">2 packs</th><th class="n">1 pack</th></tr></thead>
+        <tbody>
+          <tr><td>Optimistic (50 + 30)</td><td class="n">80</td><td class="n">5.7 h · 17 nmi</td><td class="n">2.8 h · 8.5 nmi</td></tr>
+          <tr><td><b>Nominal (65 + 34)</b></td><td class="n"><b>99</b></td><td class="n"><b>4.6 h · 13.7 nmi</b></td><td class="n">2.3 h · 6.9 nmi</td></tr>
+          <tr><td>Pessimistic (90 + 40)</td><td class="n">130</td><td class="n">3.5 h · 10.5 nmi</td><td class="n">1.7 h · 5.2 nmi</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:13.5px">Plan missions to 70% of nominal (≈3.2 h) to leave surface time for Iridium and recovery. The biggest unknown is propulsive efficiency at advance speed. Log watts against DVL speed on the first wet runs and replace the model.</p>
+    </div>
+  </div>
+  <p><b>Trim estimate.</b> Mass ≈13.9 kg: hull assembly 9.5 kg (tube 4.36, flanges 1.0, caps 0.68, packs 2.30, internals 1.2) plus 4.4 kg outside. Displacement ≈13.4 kg: hull 11.5 kg plus ≈1.9 L of external parts. That is about 0.5 kg heavy before foam. Put ≈1.1–1.5 L of 100 m-rated syntactic foam in the nose and tail fairings, then finish trim with brass slugs in a tank test. <span class="pill e">ESTIMATE</span></p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="no">06</span><h2>Avionics, data links and software</h2></div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 980 500" role="img" aria-label="Data block diagram: Jetson Orin Nano connects over Gigabit Ethernet to the DVL, side-scan sonar and service port, over USB to the camera, over UART to the modem and Iridium, and by Wi-Fi to the mast antenna. On the PAB carrier the Jetson links to the ARKV6X, which drives the ESC and servos and reads the AHRS, depth sensor, GNSS and power monitor. The watchdog takes a heartbeat from the ARKV6X and reads the leak sensor.">
+      <defs><marker id="da" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+      <g font-size="12" fill="currentColor">
+      <rect style="stroke:var(--muted)" x="225" y="132" width="530" height="212" fill="none" stroke-dasharray="6 4"/>
+      <text style="fill:var(--muted)" x="235" y="148" font-size="10.5">ARK Jetson PAB carrier</text>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="340" y="155" width="300" height="70" stroke-width="1.6"/>
+      <text x="490" y="184" text-anchor="middle" font-weight="600">Jetson Orin Nano 8GB</text><text style="fill:var(--muted)" x="490" y="203" text-anchor="middle" font-size="10.5">ROS 2 · MOOS-IvP · perception</text>
+      <rect style="fill:var(--accent-soft);stroke:var(--accent)" x="240" y="270" width="500" height="60" stroke-width="1.6"/>
+      <text x="490" y="296" text-anchor="middle" font-weight="600">ARKV6X · PX4</text><text style="fill:var(--muted)" x="490" y="314" text-anchor="middle" font-size="10.5">EKF2 · attitude / depth loops · actuator allocation</text>
+      <line x1="490" y1="225" x2="490" y2="268" stroke="currentColor" marker-end="url(#da)"/><text x="498" y="252" font-size="10">uXRCE-DDS over UART + Eth</text>
+      <!-- top -->
+      <rect style="fill:var(--panel)" x="335" y="30" width="150" height="44" stroke="currentColor"/><text x="410" y="57" text-anchor="middle">exploreHD camera</text>
+      <line x1="410" y1="74" x2="410" y2="153" stroke="currentColor" marker-end="url(#da)"/><text x="416" y="110" font-size="10">USB UVC H.264</text>
+      <rect style="fill:var(--panel)" x="495" y="30" width="150" height="44" stroke="currentColor"/><text x="570" y="57" text-anchor="middle">Modem M16</text>
+      <line x1="570" y1="74" x2="570" y2="153" stroke="currentColor" marker-end="url(#da)"/><text x="576" y="110" font-size="10">RS422 → USB</text>
+      <rect style="fill:var(--panel)" x="770" y="100" width="190" height="44" stroke="currentColor"/><text x="865" y="127" text-anchor="middle">RockBLOCK 9704</text>
+      <polyline points="640,170 700,170 700,122 768,122" fill="none" stroke="currentColor" marker-end="url(#da)"/><text x="706" y="114" font-size="10">UART</text>
+      <rect style="fill:var(--panel)" x="770" y="170" width="190" height="44" stroke="currentColor"/><text x="865" y="197" text-anchor="middle">Mast Wi-Fi antenna</text>
+      <line x1="640" y1="200" x2="768" y2="192" stroke="currentColor" marker-end="url(#da)"/><text x="660" y="214" font-size="10">Wi-Fi 6E (surface)</text>
+      <!-- left -->
+      <rect style="fill:var(--panel)" x="135" y="155" width="80" height="70" stroke="currentColor"/><text x="175" y="186" text-anchor="middle">GbE</text><text x="175" y="202" text-anchor="middle">switch</text>
+      <line x1="215" y1="190" x2="338" y2="190" stroke="currentColor" marker-end="url(#da)"/><text x="232" y="183" font-size="10">Ethernet</text>
+      <rect style="fill:var(--panel)" x="10" y="100" width="110" height="40" stroke="currentColor"/><text x="65" y="125" text-anchor="middle">DVL A50</text>
+      <rect style="fill:var(--panel)" x="10" y="170" width="110" height="40" stroke="currentColor"/><text x="65" y="195" text-anchor="middle">Omniscan SS</text>
+      <rect style="fill:var(--panel)" x="10" y="240" width="110" height="40" stroke="currentColor"/><text x="65" y="258" text-anchor="middle">Service port</text><text style="fill:var(--muted)" x="65" y="272" text-anchor="middle" font-size="9.5">SubConn, deck</text>
+      <line x1="120" y1="120" x2="134" y2="165" stroke="currentColor"/>
+      <line x1="120" y1="190" x2="134" y2="190" stroke="currentColor"/>
+      <line x1="120" y1="260" x2="134" y2="215" stroke="currentColor"/>
+      <!-- right of ARK -->
+      <rect style="fill:var(--panel)" x="790" y="250" width="170" height="40" stroke="currentColor"/><text x="875" y="275" text-anchor="middle">4IN1 ESC → T200</text>
+      <line x1="740" y1="280" x2="788" y2="272" stroke="currentColor" marker-end="url(#da)"/><text x="748" y="268" font-size="10">DShot</text>
+      <rect style="fill:var(--panel)" x="790" y="305" width="170" height="40" stroke="currentColor"/><text x="875" y="330" text-anchor="middle">4× fin servos</text>
+      <line x1="740" y1="318" x2="788" y2="324" stroke="currentColor" marker-end="url(#da)"/><text x="748" y="338" font-size="10">PWM ×4</text>
+      <!-- bottom -->
+      <rect style="fill:var(--panel)" x="245" y="390" width="110" height="40" stroke="currentColor"/><text x="300" y="415" text-anchor="middle">VN-100 AHRS</text>
+      <line x1="300" y1="332" x2="300" y2="388" stroke="currentColor" marker-end="url(#da)" marker-start="url(#da)"/><text x="306" y="365" font-size="10">UART</text>
+      <rect style="fill:var(--panel)" x="375" y="390" width="110" height="40" stroke="currentColor"/><text x="430" y="415" text-anchor="middle">Bar30 #1</text>
+      <line x1="430" y1="332" x2="430" y2="388" stroke="currentColor" marker-start="url(#da)"/><text x="436" y="365" font-size="10">I²C</text>
+      <rect style="fill:var(--panel)" x="505" y="390" width="110" height="40" stroke="currentColor"/><text x="560" y="415" text-anchor="middle">GNSS (u-blox)</text>
+      <line x1="560" y1="332" x2="560" y2="388" stroke="currentColor" marker-start="url(#da)"/><text x="566" y="365" font-size="10">UART</text>
+      <rect style="fill:var(--panel)" x="635" y="390" width="110" height="40" stroke="currentColor"/><text x="690" y="415" text-anchor="middle">INA228</text>
+      <line x1="690" y1="332" x2="690" y2="388" stroke="currentColor" marker-start="url(#da)"/><text x="696" y="365" font-size="10">I²C</text>
+      <!-- watchdog -->
+      <rect style="fill:var(--bad-soft);stroke:var(--bad)" x="790" y="390" width="170" height="40"/><text x="875" y="408" text-anchor="middle">Watchdog MCU</text><text style="fill:var(--muted)" x="875" y="423" text-anchor="middle" font-size="9.5">Bar30 #2 · burn-wire</text>
+      <polyline style="stroke:var(--bad)" points="740,330 770,330 770,410 788,410" fill="none" stroke-dasharray="5 3" marker-end="url(#da)"/>
+      <text style="fill:var(--bad)" x="762" y="380" font-size="10" transform="rotate(-90 762 380)">heartbeat</text>
+      <rect style="fill:var(--bad-soft);stroke:var(--bad)" x="790" y="450" width="170" height="36"/><text x="875" y="473" text-anchor="middle">SOS leak probes</text>
+      <line style="stroke:var(--bad)" x1="875" y1="450" x2="875" y2="432" marker-end="url(#da)"/>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Data paths. Payload sensors are Ethernet into the Jetson. Flight-critical sensors go straight to the ARKV6X, so PX4 keeps attitude and depth control if the Jetson crashes. The watchdog trusts only its own depth sensor, the leak probes and the autopilot heartbeat.</figcaption>
+  </figure>
+  <h3>Software stack (replaces ArduSub)</h3>
+  <ul>
+    <li><b>ARKV6X running PX4.</b> Custom UUV airframe: 1 motor plus 4 control surfaces through PX4 control allocation. VN-100 as external AHRS via PX4's VectorNav driver; check the driver supports the VN-100 on your PX4 release. Bar30 #1 feeds EKF2 height. DVL velocity comes in from ROS 2 as external odometry. PX4 owns the inner loops (attitude, depth, speed), failsafes and the actuator outputs.</li>
+    <li><b>Jetson on ROS 2 (Humble or Jazzy, matching JetPack), bridged to PX4 with uXRCE-DDS.</b> Nodes: DVL driver, Omniscan driver and logger (Ethernet API), camera capture with TensorRT detection, Iridium and M16 messaging, health monitor.</li>
+    <li><b>MOOS-IvP for mission autonomy.</b> pHelmIvP behaviors: waypoint, constant depth, lawnmower survey for side-scan, OpRegion and max-depth safety. A MOOS↔ROS 2 bridge passes desired heading, speed and depth to a ROS 2 node, which sends PX4 offboard attitude and thrust setpoints.</li>
+    <li><b>Comms budget.</b> The M16 sends exactly 2 bytes per packet at 10 bps, with a 1.6 s packet time; anything past 2 bytes is dropped. Use a 16-bit status word every 10–20 s (4-bit state, 6-bit depth bucket, 4-bit battery bucket, 2-bit fault flags). Reserve a few codes topside for abort, surface and hold. Position goes out over Iridium at the surface. Bulk sonar and video stay on the SSD and come off over Wi-Fi or the SubConn port after recovery.</li>
+    <li><b>Integration risk.</b> PX4's UUV work mostly targets thruster-vectored vehicles like the BlueROV2 and HippoCampus. Fin-steered torpedo allocation and depth control will need custom tuning in Gazebo before the first wet run. Budget 2–4 weeks.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sec-head"><span class="no">07</span><h2>Bill of materials</h2></div>
+  <p>Prices in USD as listed on 27 Nov 2026, excluding tax and shipping. The origin column says “NDAA” only where the vendor's own page states it, which is only the ARK parts. Everything else needs a country-of-origin or NDAA attestation from the supplier before a defense buy.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Ext</th><th>Status</th><th>Origin / NDAA</th><th>Availability / flags</th></tr></thead>
+    <tbody>
+      <tr class="sub"><td colspan="7">Hull and structure</td></tr>
+      <tr><td>BR 6″ locking aluminum tube, 500 mm (BR-106281-500)</td><td class="n">1</td><td class="n">≈400</td><td class="n">400</td><td><span class="pill e">ESTIMATE</span></td><td>Attestation</td><td>No per-length price shown (family $28–590)</td></tr>
+      <tr><td>BR 6″ locking O-ring flange (BR-102201)</td><td class="n">2</td><td class="n">≈100</td><td class="n">200</td><td><span class="pill e">ESTIMATE</span></td><td>Attestation</td><td>Non-locking 6″ flange is $100 (verified). Locking family $38–180.</td></tr>
+      <tr><td>BR 6″ aluminum end cap, 15× M10, 150 m (BR-102205-004)</td><td class="n">2</td><td class="n">40–54</td><td class="n">108</td><td><span class="pill e">ESTIMATE</span></td><td>Attestation</td><td>Rating verified. Confirm fit with the locking flange.</td></tr>
+      <tr><td>WetLink M10 penetrators (sizes per cable)</td><td class="n">16</td><td class="n">13–17</td><td class="n">240</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td>Order a few spares for size mistakes</td></tr>
+      <tr><td>BR blanking plugs ×11, vent plug ×1</td><td class="n">12</td><td class="n">≈7</td><td class="n">90</td><td><span class="pill e">ESTIMATE</span></td><td>US vendor</td><td></td></tr>
+      <tr><td>SubConn Micro Circular 8-pin inline pair + dummy plug</td><td class="n">1</td><td class="n">≈350</td><td class="n">350</td><td><span class="pill q">QUOTE</span></td><td>MacArtney</td><td>Service Ethernet + bench power</td></tr>
+      <tr><td>Machined 6061 sled, battery cradles, heat saddle, servo frame</td><td class="n">1</td><td class="n">≈350</td><td class="n">350</td><td><span class="pill e">ESTIMATE</span></td><td>Local shop</td><td>Send-out machining or SendCutSend</td></tr>
+      <tr><td>Flooded nose, tailcone, stator, 4 fins (ASA / PETG-CF), Ti fin hubs ×4 ($29)</td><td class="n">1</td><td class="n">≈216</td><td class="n">216</td><td><span class="pill e">ESTIMATE</span></td><td>In-house</td><td>No electronics in any print</td></tr>
+      <tr><td>Syntactic foam, 100 m+ rated, ≈1.5 L</td><td class="n">1</td><td class="n">≈250</td><td class="n">250</td><td><span class="pill q">QUOTE</span></td><td>US makers exist</td><td></td></tr>
+      <tr><td>316 fasteners, Tef-Gel, nylon isolators, zinc anode</td><td class="n">1</td><td class="n">≈80</td><td class="n">80</td><td><span class="pill e">ESTIMATE</span></td><td></td><td></td></tr>
+      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">2,284</td><td colspan="3"></td></tr>
+
+      <tr class="sub"><td colspan="7">Propulsion and steering</td></tr>
+      <tr><td>Blue Robotics T200 thruster</td><td class="n">1</td><td class="n">200</td><td class="n">200</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td></td></tr>
+      <tr><td>ARK 4IN1 ESC CONS (AM32 / ARK32, bidirectional)</td><td class="n">1</td><td class="n">238.50</td><td class="n">239</td><td><span class="pill v">VERIFIED</span></td><td><b>US-made, NDAA, Blue UAS</b></td><td>Uses 1 of 4 channels. 3–8S.</td></tr>
+      <tr><td>Blue Trail SER-201X Economy underwater servo</td><td class="n">4</td><td class="n">375</td><td class="n">1,500</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td>200 m standard. Get voltage and stall-current specs before setting the BEC.</td></tr>
+      <tr><td>Servo mating cables (bulkhead connector to WetLink), 1 m</td><td class="n">4</td><td class="n">≈40</td><td class="n">160</td><td><span class="pill e">ESTIMATE</span></td><td></td><td>Cobalt connector is confirmed only for the 2023 models; check current SER-201X</td></tr>
+      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">2,099</td><td colspan="3"></td></tr>
+
+      <tr class="sub"><td colspan="7">Avionics and navigation</td></tr>
+      <tr><td>ARK Jetson PAB NDAA bundle: Orin Nano 8GB, NDAA SSD, Wi-Fi 6E, with ARKV6X</td><td class="n">1</td><td class="n">≈1,900</td><td class="n">1,900</td><td><span class="pill q">CONFIGURE</span></td><td><b>NDAA bundle; ARKV6X US-built, NDAA</b></td><td>Configurator range $921.50–3,587.15. Carrier alone $800, ARKV6X alone $400.</td></tr>
+      <tr><td>ARK PAB Power Module (5 V logic)</td><td class="n">1</td><td class="n">≈80</td><td class="n">80</td><td><span class="pill e">ESTIMATE</span></td><td>ARK</td><td>ARK names it for the carrier. Confirm ≥6 A continuous, or use a 5 V / 10 A buck instead.</td></tr>
+      <tr><td>VectorNav VN-100 SMD dev kit (thermal cal)</td><td class="n">1</td><td class="n">950–1,250</td><td class="n">1,250</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td>SMD alone $600–950</td></tr>
+      <tr><td>Blue Robotics Bar30 depth sensor</td><td class="n">2</td><td class="n">≈85</td><td class="n">170</td><td><span class="pill e">ESTIMATE</span></td><td>Attestation</td><td>#1 autopilot, #2 watchdog</td></tr>
+      <tr><td>GNSS receiver, u-blox M9/M10 class with SMA</td><td class="n">1</td><td class="n">≈75</td><td class="n">75</td><td><span class="pill e">ESTIMATE</span></td><td>Attestation</td><td></td></tr>
+      <tr><td>RockBLOCK 9704 + first data pack</td><td class="n">1</td><td class="n">279 + 29</td><td class="n">308</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td>Airtime only from Ground Control, managed in Cloudloop</td></tr>
+      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">3,783</td><td colspan="3"></td></tr>
+
+      <tr class="sub"><td colspan="7">Power and safety</td></tr>
+      <tr><td>BR Lithium-ion 14.8 V 18 Ah R3 (incl. $54 tariff surcharge)</td><td class="n">2</td><td class="n">504</td><td class="n">1,008</td><td><span class="pill v">VERIFIED</span></td><td>Cell origin: attestation (FY24 NDAA §154)</td><td>80 in stock. No BMS.</td></tr>
+      <tr><td>Castle Creations BEC 2.0, 20 A</td><td class="n">1</td><td class="n">40–47</td><td class="n">45</td><td><span class="pill v">VERIFIED</span></td><td>US-assembled, foreign parts</td><td>20 A may be a peak figure, and some sellers list 14 A. Confirm ≥10 A continuous, sized to 4× servo stall.</td></tr>
+      <tr><td>12 V / 3 A buck regulator, US-assembled</td><td class="n">1</td><td class="n">≈30</td><td class="n">30</td><td><span class="pill e">ESTIMATE</span></td><td></td><td></td></tr>
+      <tr><td>40 A reverse-protected MOSFET switch with logic enable + potted Hall puck</td><td class="n">1</td><td class="n">≈90</td><td class="n">90</td><td><span class="pill e">ESTIMATE</span></td><td></td><td>Spec: ≥40 A cont., 10–20 V, enable input</td></tr>
+      <tr><td>Fuses, holders, XT90, 12 AWG silicone, INA228 monitor</td><td class="n">1</td><td class="n">≈90</td><td class="n">90</td><td><span class="pill e">ESTIMATE</span></td><td></td><td></td></tr>
+      <tr><td>BR SOS leak sensor + 2 extra probes</td><td class="n">1</td><td class="n">35 + 30</td><td class="n">65</td><td><span class="pill v">VERIFIED</span></td><td>US vendor</td><td>Restocking soon</td></tr>
+      <tr><td>Watchdog MCU + burn-wire driver, drop weight 400 g + burn link</td><td class="n">1</td><td class="n">≈80</td><td class="n">80</td><td><span class="pill e">ESTIMATE</span></td><td></td><td></td></tr>
+      <tr><td>Galvanic timed release (backup)</td><td class="n">1</td><td class="n">≈50</td><td class="n">50</td><td><span class="pill q">QUOTE</span></td><td></td><td></td></tr>
+      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">1,458</td><td colspan="3"></td></tr>
+
+      <tr class="sub"><td colspan="7">Payload and communications</td></tr>
+      <tr><td>Cerulean Omniscan 450 SS side-scan sonar (2 transducers + 2 electronics modules)</td><td class="n">1</td><td class="n">5,440</td><td class="n">5,440</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td>5 in stock. 300 m without the M14 adapter. Electronics must be inside the hull.</td></tr>
+      <tr><td>DeepWater Exploration exploreHD 3.0 (400 m)</td><td class="n">1</td><td class="n">300</td><td class="n">300</td><td><span class="pill v">VERIFIED</span></td><td>Attestation (board origin)</td><td><span class="pill x">BACKORDER</span></td></tr>
+      <tr><td>Water Linked DVL A50</td><td class="n">1</td><td class="n">7,940–8,710</td><td class="n">8,300</td><td><span class="pill v">VERIFIED</span></td><td>Norway</td><td>On-demand lead time. Optional for budget builds.</td></tr>
+      <tr><td>Blue Robotics Ethernet switch</td><td class="n">1</td><td class="n">185</td><td class="n">185</td><td><span class="pill v">VERIFIED</span></td><td>Attestation</td><td></td></tr>
+      <tr><td>Water Linked Modem M16 Extended (RS422, 10–30 V), vehicle + topside</td><td class="n">2</td><td class="n">≈2,500</td><td class="n">5,000</td><td><span class="pill q">QUOTE</span></td><td>Attestation</td><td>Current product, 600 m. 2 bytes per packet. Only public price is ≈€2,200 (2023).</td></tr>
+      <tr><td>Topside: M16 pole mount, USB interface, laptop Wi-Fi AP</td><td class="n">1</td><td class="n">≈300</td><td class="n">300</td><td><span class="pill e">ESTIMATE</span></td><td></td><td></td></tr>
+      <tr><td>Mast: GNSS, Iridium, 2.4/5 GHz antennas, LMR-195, PU potting, foil fairing</td><td class="n">1</td><td class="n">≈250</td><td class="n">250</td><td><span class="pill e">ESTIMATE</span></td><td></td><td>Check VSWR after potting: the resin detunes the antennas</td></tr>
+      <tr class="sub"><td colspan="3">Subtotal</td><td class="n">19,775</td><td colspan="3"></td></tr>
+
+      <tr class="total"><td colspan="3">Total (add 10–15% contingency)</td><td class="n">≈29,400</td><td colspan="3">Without DVL ≈ $21,100 · Single pack: −$504</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note crit"><b>Before ordering:</b> (1) Confirm the tube, flanges and caps are all one series, and decide locking vs non-locking. (2) Get Blue Trail's voltage and stall-current data and size the BEC to 4× stall. (3) Confirm WetLink, Bar30 and M16 depth ratings are ≥150 m. (4) Get NDAA or country-of-origin letters from every vendor not marked NDAA above. FY2020 NDAA §848 is generally read as covering unmanned aircraft. Whether it binds a UUV depends on the customer's contract terms. I did not look this up, so confirm it with the contracting officer.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="no">08</span><h2>Sources</h2></div>
+  <ul class="sources">
+    <li><a href="https://bluerobotics.com/wp-content/uploads/2025/10/Blue-Robotics-TB14-Aluminum-Tube-Derating.pdf">Blue Robotics TB14 aluminum tube derating</a></li>
+    <li><a href="https://bluerobotics.com/store/watertight-enclosures/locking-series/wte-locking-tube-r1-vp/">BR locking enclosure tubes (6″ dims, revisions)</a></li>
+    <li><a href="https://bluerobotics.com/?p=2585">BR 6″ end caps (ratings, part numbers)</a></li>
+    <li><a href="https://bluerobotics.com/store/watertight-enclosures/non-locking-series/wte6-m-flange-seal-r1/">BR 6″ O-ring flange</a></li>
+    <li><a href="https://www.robotshop.com/products/bluerobotics-150-mm-6-inch-end-cap-aluminum-5x-m14-5x-m10-holes-1000m">RobotShop 6″ end cap listing</a></li>
+    <li><a href="https://bluerobotics.com/store/comm-control-power/batteries/battery-li-4s-18ah-r3">BR Li-ion 4S 18Ah R3</a></li>
+    <li><a href="https://bluerobotics.com/?p=140112">BR WetLink penetrators</a></li>
+    <li><a href="https://www.robotshop.com/products/sos-leak-sensor">SOS leak sensor (RobotShop)</a></li>
+    <li><a href="https://bluerobotics.com/store/thrusters/t100-t200-thrusters/t200-thruster-r2-rp/">BR T200 thruster</a></li>
+    <li><a href="https://bluerobotics.com/product-category/thrusters/speed-controllers/">BR speed controllers</a></li>
+    <li><a href="https://arkelectron.com/product/arkv6x">ARKV6X</a></li>
+    <li><a href="https://arkelectron.com/product/ark-jetson-pab-orin-nano-8gb-ndaa-bundle/">ARK Jetson PAB Orin Nano NDAA bundle</a></li>
+    <li><a href="https://arkelectron.com/?p=2436">ARK Jetson PAB carrier</a></li>
+    <li><a href="https://docs.px4.io/main/en/companion_computer/ark_jetson_pab_carrier">PX4 docs: ARK Jetson PAB carrier</a></li>
+    <li><a href="https://arkelectron.com/product/ark-4in1-esc-cons/">ARK 4IN1 ESC CONS</a></li>
+    <li><a href="https://docs.px4.io/main/en/esc/ark_4in1_esc">PX4 docs: ARK 4IN1 ESC</a></li>
+    <li><a href="https://cnx-software.com/2024/06/25/ndaa-compliant-nvidia-jetson-orin-nx-and-nano-bundles-target-drones/">CNX: ARK NDAA Jetson bundles</a></li>
+    <li><a href="https://developer.nvidia.com/embedded/lifecycle">NVIDIA Jetson lifecycle</a></li>
+    <li><a href="https://www.bluetrailengineering.com/servos">Blue Trail Engineering servos</a></li>
+    <li><a href="https://discuss.bluerobotics.com/t/new-underwater-servos-from-blue-trail-engineering/13749">BR forum: Blue Trail servos (depth ratings)</a></li>
+    <li><a href="https://vectornav.com/store/products/imu-ahrs/p/vn-100-smd-imuahrs">VectorNav VN-100 SMD</a></li>
+    <li><a href="https://www.navtechgps.com/vn-100-development-kit">NavtechGPS VN-100 dev kit</a></li>
+    <li><a href="https://metromatics.com.au/wp-content/uploads/2025/12/VN-100-Purchasing-Guide.pdf">VN-100 purchasing guide</a></li>
+    <li><a href="https://bluerobotics.com/store/the-reef/cerulean-sidescan-sonar/">Cerulean Omniscan 450 SS (BR store)</a></li>
+    <li><a href="https://www.hydro-international.com/content/company/cerulean-sonar">Hydro International: Cerulean</a></li>
+    <li><a href="https://bluerobotics.com/?p=131218">Water Linked DVL (BR store)</a></li>
+    <li><a href="https://www.robotshop.com/products/water-linked-dvl-a50-underwater-positioning-device-w-o-mounting-bracket">DVL A50 (RobotShop)</a></li>
+    <li><a href="https://docs.waterlinked.com/modem-m16/modem-m16/">Water Linked M16 docs (2 bytes/packet, RS422 version)</a></li>
+    <li><a href="https://docs.ceruleansonar.com/omniscan-450-user-manual">Cerulean Omniscan 450 manual</a></li>
+    <li><a href="https://www.waterlinked.com/about">Water Linked: M64 discontinued, M16 current</a></li>
+    <li><a href="https://docs.waterlinked.com/pdf/waterlinked-modem.pdf">Water Linked modem documentation</a></li>
+    <li><a href="https://dl.acm.org/doi/fullHtml/10.1145/3631726.3631734">ACM: affordable acoustic modems (M16 price, 2023)</a></li>
+    <li><a href="https://geo-matching.com/products/modem-m16">Geo-matching: Modem M16</a></li>
+    <li><a href="https://store.groundcontrol.com/collections/rockblock">Ground Control RockBLOCK store</a></li>
+    <li><a href="https://www.sparkfun.com/rockblock-9704-sma.html">SparkFun RockBLOCK 9704 SMA</a></li>
+    <li><a href="https://www.robotshop.com/products/explorehd-30-400m-uuv-rovauv-usb-machine-vision-camera-epoxy-jst-crimps">exploreHD 3.0 (RobotShop)</a></li>
+    <li><a href="https://discuss.bluerobotics.com/t/a-new-high-quality-underwater-usb-camera/10279">BR forum: exploreHD low-light comparison</a></li>
+    <li><a href="https://MotionRc.com/collections/battery-eliminator-circuits/products/castle-creations-bec-2-0-voltage-regulator-010-0154-00">Castle BEC 2.0 (MotionRC)</a></li>
+    <li><a href="https://www.newswire.com/view/content/castle-creations-inc-releases-high-voltage-battery-eliminator-circuit-17066075">Castle press release (USA assembly)</a></li>
+  </ul>
+</section>
+
+</div>
