@@ -16,7 +16,7 @@ A torpedo-style AUV for underwater surveillance surveys: side-scan sonar plus a 
 
 ## Files
 
-- [`auv-redesign.html`](auv-redesign.html): the design review. It holds the price-checked BOM with sources, the internal layout and clearance checks, the penetrator schedule, the power budget, the roll-torque and trim estimates, and the power and data diagrams. Open it in a browser.
+- [`auv-redesign.html`](https://samisbakedham.github.io/surveillance-auv/auv-redesign.html): the design review ([source](auv-redesign.html)). It holds the price-checked BOM with sources, the internal layout and clearance checks, the penetrator schedule, the power budget, the roll-torque and trim estimates, and the power and data diagrams.
 - [`BUILD.md`](BUILD.md): step-by-step build instructions for Rev B. They replace the Blueprint Rev A instructions.
 
 ## Status
